@@ -3953,31 +3953,32 @@ function boxSheet(id, presetPid, presetParent, presetZone, presetShelf){
   const boxHtml = `<div class="ad-editor${existing ? '' : ' ad-page-add'}">
     ${crumbs([crumbSpace(), crumbPlace(b.placeId)].concat(existing ? [{label: b.code, nav: {name: 'box', boxId: b.id}}] : []))}
     <main class="ad-main">
+      <header class="ad-itemhead"><span class="ad-headicon">${ICON.box}</span><span class="ad-head-title">${esc(tr('addBox'))}</span></header>
+      <div id="phwrap" hidden></div>
       <section class="ad-card ad-hero">
-        <div class="ad-photo-wrap" id="phwrap"></div>
-        <div class="ad-right">
-          <label class="ad-titlerow"><span class="vh">${esc(tr('name'))}</span><textarea class="ad-title" id="bName" rows="1" placeholder="${esc(tr('boxNameHint'))}" autocomplete="off" aria-label="${esc(tr('name'))}">${esc(b.autoName ? '' : b.name)}</textarea></label>
-          <div class="ad-acts">
-            <button type="button" class="ad-pill ad-out${draftOut ? ' on' : ''}" id="bxOut" aria-pressed="${draftOut}">${draftOut ? ICON.putback : ICON.takeout}<span>${draftOut ? tr('putBackBox') : tr('takeOutBox')}</span></button>
-            <button type="button" class="ad-pill ad-fav${draftFav ? ' on' : ''}" id="bxFav" aria-pressed="${draftFav}">${ICON.starO}<span>${draftFav ? tr('unfav') : tr('fav')}</span></button>
+        <div class="ad-hero-top">
+          <span class="ad-photo-wrap ad-photo-take" aria-hidden="true"><span class="ad-photo-art">${ICON.box}</span></span>
+          <div class="ad-right">
+            <label class="ad-titlerow"><span class="vh">${esc(tr('name'))}</span><textarea class="ad-title" id="bName" rows="1" placeholder="${esc(tr('boxNameHint'))}" autocomplete="off" aria-label="${esc(tr('name'))}">${esc(b.autoName ? '' : b.name)}</textarea></label>
+            <div class="ad-acts" ${existing ? '' : 'hidden'}>
+              <button type="button" class="ad-pill ad-out${draftOut ? ' on' : ''}" id="bxOut" aria-pressed="${draftOut}">${draftOut ? ICON.putback : ICON.takeout}<span>${draftOut ? tr('putBackBox') : tr('takeOutBox')}</span></button>
+              <button type="button" class="ad-pill ad-fav${draftFav ? ' on' : ''}" id="bxFav" aria-pressed="${draftFav}">${ICON.starO}<span>${draftFav ? tr('unfav') : tr('fav')}</span></button>
+            </div>
           </div>
-          ${existing ? '' : `<div class="ad-seg ad-type" role="group" aria-label="${esc(tr('addWhat'))}"><button type="button" id="bxAddItem">${tr('boxTypeItem')}</button><button type="button" class="on" aria-pressed="true">${tr('boxTypeBox')}</button></div>`}
         </div>
+        ${existing ? '' : `<div class="ad-hero-bot"><div class="ad-seg ad-type" role="group" aria-label="${esc(tr('addWhat'))}"><button type="button" id="bxAddItem">${tr('boxTypeItem')}</button><button type="button" class="on" aria-pressed="true">${tr('boxTypeBox')}</button></div></div>`}
       </section>
-      <div class="ad-where-line"><span class="ad-where-text" id="bWhereText"></span><button type="button" class="ad-chg" id="bWhereToggle" aria-expanded="false">${tr('boxWhereChange')}</button></div>
+      <div class="ad-locrow"><span class="ad-gps" aria-hidden="true">${ICON.pin}</span><span class="ad-loc-text" id="bWhereText"></span><button type="button" class="ad-chg" id="bWhereToggle" aria-expanded="false">${tr('boxWhereChange')}</button></div>
       <div class="ad-label">${tr('boxDetails')}</div>
-      <section class="ad-card ad-rows">
+      <section class="ad-rows">
         <button class="ad-row ad-choice" type="button" id="bTypeOpen" aria-haspopup="dialog">
-          ${fieldIcon('box')}<span class="ad-lbl">${tr('boxSize')}</span><span class="ad-val set" id="bTypeLabel">${tr('rk_bt_' + bt)}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          <span class="ad-lbl">${tr('boxSize')}</span><span class="ad-val set" id="bTypeLabel">${tr('rk_bt_' + bt)}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </button>
         <button class="ad-row ad-choice" type="button" id="bStatusOpen" aria-haspopup="dialog">
-          ${fieldIcon('user')}<span class="ad-lbl">${tr('status')}</span><span class="ad-val set" id="bStatusLabel">${esc(showStatus(b.status) || tr('add'))}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          <span class="ad-lbl">${tr('status')}</span><span class="ad-val set" id="bStatusLabel">${esc(showStatus(b.status) || tr('add'))}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </button>
         <input id="bStatus" type="hidden" value="${esc(b.status || '')}">
-        <details class="ad-notes-fold" ${b.notes ? 'open' : ''}>
-          <summary class="ad-row">${fieldIcon('chat')}<span class="ad-lbl">${tr('notes')}</span><span class="ad-val">${b.notes ? esc(b.notes) : tr('add')}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
-          <textarea id="bNotes" aria-label="${esc(tr('notes'))}">${esc(b.notes)}</textarea>
-        </details>
+        <label class="ad-field ad-field-area ad-field-notes"><span class="ad-lbl">${esc(tr('notes'))}</span><textarea class="ad-val-in" id="bNotes" rows="1" placeholder="${esc(tr('f_notes'))}" aria-label="${esc(tr('notes'))}">${esc(b.notes)}</textarea></label>
       </section>
       <div class="ad-label">${tr('tags')}</div>
       <div class="ad-tags" id="bxTags"></div>
