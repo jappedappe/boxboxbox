@@ -6513,9 +6513,6 @@ Object.assign(STR.en, {cat_none: 'No category', cat_clothes: 'Clothes', cat_shoe
 Object.assign(STR.sv, {cat_none: 'Ingen kategori', cat_clothes: 'Kläder', cat_shoes: 'Skor', cat_kids: 'Barn', cat_sports: 'Sport', cat_tech: 'Teknik', cat_tools: 'Verktyg', cat_music: 'Musik', cat_other: 'Annat'});
 Object.assign(STR.en, {addNumber: 'Add number', addNamed: n => `Add ${n}`});
 Object.assign(STR.sv, {addNumber: 'Ange antal', addNamed: n => `Lägg till ${n}`});
-Object.assign(STR.da, {addNumber: 'Tilføj antal', addNamed: n => `Tilføj ${n}`});
-Object.assign(STR.nb, {addNumber: 'Legg til antall', addNamed: n => `Legg til ${n}`});
-Object.assign(STR.fi, {addNumber: 'Lisää määrä', addNamed: n => `Lisää ${n}`});
 Object.assign(STR.en, {itemNewTitle: 'New item', takePhotoItem: 'Take photo', todayBtn: 'Today', remindUnused: 'Remind if unused', attachReceiptLbl: 'Receipt, warranty or manual', chooseFileLbl: 'Choose file', warrantyUntilLbl: 'Warranty until', addVerbLbl: 'Add'});
 Object.assign(STR.sv, {itemNewTitle: 'Ny sak', takePhotoItem: 'Ta foto', todayBtn: 'Idag', remindUnused: 'Påminn om oanvänd', attachReceiptLbl: 'Kvitto, garanti eller manual', chooseFileLbl: 'Välj fil', warrantyUntilLbl: 'Garanti till', addVerbLbl: 'Lägg till'});
 Object.assign(STR.en, {addItemBox: 'Add item + box', addItemAnother: 'Add item + another'});
@@ -7535,6 +7532,9 @@ Object.assign(STR.sv, {saveAnother: 'Spara + lägg till ny'});
 Object.assign(STR.da, {saveAnother: 'Gem + tilføj ny'});
 Object.assign(STR.nb, {saveAnother: 'Lagre + legg til ny'});
 Object.assign(STR.fi, {saveAnother: 'Tallenna + lisää uusi'});
+Object.assign(STR.da, {addNumber: 'Tilføj antal', addNamed: n => `Tilføj ${n}`});
+Object.assign(STR.nb, {addNumber: 'Legg til antall', addNamed: n => `Legg til ${n}`});
+Object.assign(STR.fi, {addNumber: 'Lisää määrä', addNamed: n => `Lisää ${n}`});
 Object.assign(STR.da, {boxGrpWhere: 'Hvor', boxGrpWhat: 'Hvad', boxSize: 'Størrelse', boxDetails: 'Detaljer', boxWhereChange: 'Ændr', addBoxItem: 'Kasse + ting',
   boxNewIn: 'Ny kasse i', boxTypeItem: 'Ting', boxTypeBox: 'Kasse', boxNameHint: 'Valgfrit kassenavn', statusFirst: 'Skriv en status først.'});
 Object.assign(STR.nb, {boxGrpWhere: 'Hvor', boxGrpWhat: 'Hva', boxSize: 'Størrelse', boxDetails: 'Detaljer', boxWhereChange: 'Endre', addBoxItem: 'Eske + ting',
