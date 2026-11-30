@@ -2390,7 +2390,7 @@ function renderItem(){
   const locPath = b.loose ? `${placeName(b.placeId)} · ${tr('notInBoxShort')}` : `${placeName(b.placeId)} · ${boxChain(b).map(x => x.code + (x.name ? ' ' + x.name : '')).join(' › ')}`;
   const outNow = isOut(it);
   app.innerHTML = `<header class="ad-itemhead">
-      <span class="ad-headicon">${ICON.box}</span>
+      <span class="ad-headicon">${guessIcon(it)}</span>
       <span class="ad-head-title">${esc(it.name || (isNew ? tr('itemNewTitle') : ''))}</span>
     </header>
     ${presenceNote(b.id, it.id)}
@@ -3951,13 +3951,11 @@ function boxSheet(id, presetPid, presetParent, presetZone, presetShelf){
   let saved = false;
   let typeSet = !!b.boxTypeSet;
   const boxHtml = `<div class="ad-editor${existing ? '' : ' ad-page-add'}">
-    ${crumbs([crumbSpace(), crumbPlace(b.placeId)].concat(existing ? [{label: b.code, nav: {name: 'box', boxId: b.id}}] : []))}
     <main class="ad-main">
       <header class="ad-itemhead"><span class="ad-headicon">${ICON.box}</span><span class="ad-head-title">${esc(tr('addBox'))}</span></header>
-      <div id="phwrap" hidden></div>
       <section class="ad-card ad-hero">
         <div class="ad-hero-top">
-          <span class="ad-photo-wrap ad-photo-take" aria-hidden="true"><span class="ad-photo-art">${ICON.box}</span></span>
+          <div class="ad-photo-wrap" id="phwrap"></div>
           <div class="ad-right">
             <label class="ad-titlerow"><span class="vh">${esc(tr('name'))}</span><textarea class="ad-title" id="bName" rows="1" placeholder="${esc(tr('boxNameHint'))}" autocomplete="off" aria-label="${esc(tr('name'))}">${esc(b.autoName ? '' : b.name)}</textarea></label>
             <div class="ad-acts" ${existing ? '' : 'hidden'}>
@@ -3966,19 +3964,24 @@ function boxSheet(id, presetPid, presetParent, presetZone, presetShelf){
             </div>
           </div>
         </div>
-        ${existing ? '' : `<div class="ad-hero-bot"><div class="ad-seg ad-type" role="group" aria-label="${esc(tr('addWhat'))}"><button type="button" id="bxAddItem">${tr('boxTypeItem')}</button><button type="button" class="on" aria-pressed="true">${tr('boxTypeBox')}</button></div></div>`}
+        <div class="ad-hero-bot">
+          <button type="button" class="ad-pill ad-pickicon" id="bxChangeIcon">${esc(tr('pickIcon'))}</button>
+          ${existing ? '' : `<div class="ad-seg ad-type" role="group" aria-label="${esc(tr('addWhat'))}"><button type="button" id="bxAddItem">${tr('boxTypeItem')}</button><button type="button" class="on" aria-pressed="true">${tr('boxTypeBox')}</button></div>`}
+        </div>
       </section>
       <div class="ad-locrow"><span class="ad-gps" aria-hidden="true">${ICON.pin}</span><span class="ad-loc-text" id="bWhereText"></span><button type="button" class="ad-chg" id="bWhereToggle" aria-expanded="false">${tr('boxWhereChange')}</button></div>
-      <div class="ad-label">${tr('boxDetails')}</div>
-      <section class="ad-rows">
-        <button class="ad-row ad-choice" type="button" id="bTypeOpen" aria-haspopup="dialog">
-          <span class="ad-lbl">${tr('boxSize')}</span><span class="ad-val set" id="bTypeLabel">${tr('rk_bt_' + bt)}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-        </button>
-        <button class="ad-row ad-choice" type="button" id="bStatusOpen" aria-haspopup="dialog">
-          <span class="ad-lbl">${tr('status')}</span><span class="ad-val set" id="bStatusLabel">${esc(showStatus(b.status) || tr('add'))}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-        </button>
-        <input id="bStatus" type="hidden" value="${esc(b.status || '')}">
-        <label class="ad-field ad-field-area ad-field-notes"><span class="ad-lbl">${esc(tr('notes'))}</span><textarea class="ad-val-in" id="bNotes" rows="1" placeholder="${esc(tr('f_notes'))}" aria-label="${esc(tr('notes'))}">${esc(b.notes)}</textarea></label>
+      <section class="ad-detgroup">
+        <div class="ad-dethead ad-dethead-static"><span>${esc(tr('boxDetails'))}</span></div>
+        <section class="ad-rows">
+          <button class="ad-row ad-choice" type="button" id="bTypeOpen" aria-haspopup="dialog">
+            <span class="ad-lbl">${tr('boxSize')}</span><span class="ad-val set" id="bTypeLabel">${tr('rk_bt_' + bt)}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+          <button class="ad-row ad-choice" type="button" id="bStatusOpen" aria-haspopup="dialog">
+            <span class="ad-lbl">${tr('status')}</span><span class="ad-val set" id="bStatusLabel">${esc(showStatus(b.status) || tr('add'))}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+          <input id="bStatus" type="hidden" value="${esc(b.status || '')}">
+          <label class="ad-field ad-field-area ad-field-notes"><span class="ad-lbl">${esc(tr('notes'))}</span><textarea class="ad-val-in" id="bNotes" rows="1" placeholder="${esc(tr('f_notes'))}" aria-label="${esc(tr('notes'))}">${esc(b.notes)}</textarea></label>
+        </section>
       </section>
       <div class="ad-label">${tr('tags')}</div>
       <div class="ad-tags" id="bxTags"></div>
@@ -4085,6 +4088,7 @@ function boxSheet(id, presetPid, presetParent, presetZone, presetShelf){
   }
   updateWhere();
   $('#bCancel').onclick = () => goBack();
+  $('#bxChangeIcon').onclick = () => { $('#bxPhotoChooser').hidden = false; };
   $('#bWhereToggle').onclick = () => {
     $('#bxPlaceChooser').hidden = false;
     $('#bWhereToggle').setAttribute('aria-expanded', 'true');
