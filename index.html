@@ -1726,6 +1726,18 @@ body.itemview .wrap{padding-bottom:16px}
 .ad-dethead .lgh-fold{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:var(--r-2);background:var(--primary);color:#fff;flex:none}
 .ad-dethead .lgh-fold svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ad-dethead .lgh-fold.shut svg{transform:rotate(-90deg)}
+/* 2026-11-30.2: alignment and spacing pass */
+.ad-hero-bot{align-items:center;margin-top:10px}
+.ad-hero-bot .ad-pickicon{box-sizing:border-box;height:36px;min-height:36px;padding:0 12px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);border-radius:var(--r-round);font-weight:500}
+.ad-hero-bot .ad-seg{box-sizing:border-box;width:180px;height:36px;padding:3px;overflow:hidden}
+.ad-hero-bot .ad-seg button{height:100%;min-height:0;padding:0 12px}
+.ad-locrow .ad-chg{min-height:32px;padding:0 12px;background:var(--surface);color:var(--text);border:1.5px solid var(--line);font-weight:500}
+.ad-field>.ad-lbl{flex:0 0 40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-field>.ad-val-in{flex:1 1 auto;width:auto;min-width:0}
+.ad-field .ad-today{flex:none;min-height:36px;padding:0 12px;margin-left:12px}
+.ad-dethead{min-height:0;padding:4px 4px 0;margin-bottom:6px}
+.ad-dethead .lgh-fold{width:26px;height:26px;min-width:0}
+.ad-dethead .lgh-fold svg{width:14px;height:14px}
 
 body.itemview .wrap{padding-top:0}
 </style>
@@ -16569,8 +16581,7 @@ function renderItem(){
     <div class="ad-locrow"><span class="ad-gps" aria-hidden="true">${ICON.pin}</span><span class="ad-loc-text">${esc(locPath)}</span><button type="button" class="ad-chg" data-act="moveitem2">${tr('boxWhereChange')}</button></div>
     <section class="ad-detgroup">
       <button type="button" class="ad-dethead" data-act="togdetails" aria-expanded="${itemDetailsOpen ? 'true' : 'false'}"><span>${esc(tr('boxDetails'))}</span><span class="lgh-fold${itemDetailsOpen ? '' : ' shut'}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>
-      <section class="ad-rows ad-visible">${fieldRows}</section>
-      ${itemDetailsOpen && detailList ? `<section class="ad-rows ad-addlist">${detailList}</section>` : ''}
+      <section class="ad-rows ad-visible">${fieldRows}${itemDetailsOpen ? detailList : ''}</section>
     </section>
     <div class="ad-label">${esc(tr('remindUnused'))}</div>
     <section class="ad-rows">

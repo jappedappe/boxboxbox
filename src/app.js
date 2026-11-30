@@ -2420,8 +2420,7 @@ function renderItem(){
     <div class="ad-locrow"><span class="ad-gps" aria-hidden="true">${ICON.pin}</span><span class="ad-loc-text">${esc(locPath)}</span><button type="button" class="ad-chg" data-act="moveitem2">${tr('boxWhereChange')}</button></div>
     <section class="ad-detgroup">
       <button type="button" class="ad-dethead" data-act="togdetails" aria-expanded="${itemDetailsOpen ? 'true' : 'false'}"><span>${esc(tr('boxDetails'))}</span><span class="lgh-fold${itemDetailsOpen ? '' : ' shut'}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>
-      <section class="ad-rows ad-visible">${fieldRows}</section>
-      ${itemDetailsOpen && detailList ? `<section class="ad-rows ad-addlist">${detailList}</section>` : ''}
+      <section class="ad-rows ad-visible">${fieldRows}${itemDetailsOpen ? detailList : ''}</section>
     </section>
     <div class="ad-label">${esc(tr('remindUnused'))}</div>
     <section class="ad-rows">
