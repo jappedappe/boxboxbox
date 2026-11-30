@@ -1714,6 +1714,19 @@ body.itemview .wrap{padding-bottom:16px}
 .ad-detrow{display:flex !important;align-items:center;gap:10px;width:100%;justify-content:flex-start}
 .ad-detrow .ad-lbl{flex:1}
 .ad-detrow .ad-detval{margin-left:auto;flex:none;min-width:48px;text-align:right;color:var(--primary)}
+/* 2026-11-30.1: compact hero, qty and notes rows aligned, main-flow details toggle */
+.ad-hero-top .ad-photo-wrap{width:64px;height:64px}
+.ad-hero-bot{justify-content:flex-start;margin-top:8px}
+.ad-hero-bot .ad-pickicon{height:auto;min-height:36px;padding:0 10px;border:1.5px solid var(--line);background:var(--surface)}
+.ad-hero-bot .ad-seg{flex:none;width:180px;height:36px;padding:3px}
+.ad-hero-bot .ad-seg button{height:28px}
+.ad-field-qty .ad-lbl,.ad-field-area .ad-lbl{flex:0 0 40%}
+.ad-field-qty .ad-val-in{flex:1 1 auto;width:auto}
+.ad-field-area .ad-val-in{flex:1 1 auto;width:auto;text-align:left}
+.ad-dethead .lgh-fold{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:var(--r-2);background:var(--primary);color:#fff;flex:none}
+.ad-dethead .lgh-fold svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ad-dethead .lgh-fold.shut svg{transform:rotate(-90deg)}
+
 body.itemview .wrap{padding-top:0}
 </style>
 </head>
@@ -14148,7 +14161,7 @@ const fmtDate = iso => iso ? new Date(iso).toLocaleDateString('sv-SE') : '';
 const fmtStamp = iso => iso ? new Date(iso).toLocaleString('sv-SE', {dateStyle:'short', timeStyle:'short'}) : '';
 const clone = o => JSON.parse(JSON.stringify(o));
 
-const APP_VERSION = '2026-11-25.8';
+const APP_VERSION = '2026-11-30.1';
 let boxes = [], ready = false, lastBackup = null;
 let household = [], me = '', notes = [], recentOwners = [];
 let places = [], currentPlace = 'all';
@@ -16492,14 +16505,14 @@ function renderItem(){
   const show = k => ALWAYS_ITEM.includes(k) || hasVal(it, k) || shownOpt.has(k);
   const n = notifyAt(it), due = isDue(it), photos = it.photos || [];
   const linkedDocs = boxes.flatMap(owner => (owner.documents || []).filter(doc => doc.itemId === it.id).map(doc => ({doc, owner})));
-  const input = (k, opts = {}) => `<label class="ad-field"><span class="ad-lbl">${esc(opts.label || tr('f_' + k))}</span><input class="ad-val-in" data-f="${k}" value="${esc(opts.value !== undefined ? opts.value : (it[k] ?? ''))}" placeholder="${esc(tr('f_' + k))}" ${opts.attrs || ''}></label>`;
+  const input = (k, opts = {}) => `<label class="ad-field ${opts.cls || ''}"><span class="ad-lbl">${esc(opts.label || tr('f_' + k))}</span><input class="ad-val-in" data-f="${k}" value="${esc(opts.value !== undefined ? opts.value : (it[k] ?? ''))}" placeholder="${esc(opts.placeholder || tr('f_' + k))}" ${opts.attrs || ''}></label>`;
   let status = normalizeStatus(it.status), loanTo = it.loanTo || '';
   const legacy = /^On loan \((.+)\)$/.exec(it.status || ''); if (legacy) loanTo = loanTo || legacy[1];
   const field = k => {
     if (!show(k)) return '';
     if (k === 'category') return `<label class="ad-field"><span class="ad-lbl">${esc(tr('f_category'))}</span><select class="ad-val-in" data-f="category">${['', ...Object.keys(KIND_FIELDS)].map(c => `<option value="${c}"${(it.category || '') === c ? ' selected' : ''}>${esc(c ? tr('cat_' + c) : tr('cat_none'))}</option>`).join('')}</select></label>`;
     if (k === 'value') return input(k, {label: DETLABEL('value'), attrs: 'type="text" inputmode="decimal"'});
-    if (k === 'qty') return input(k, {attrs: 'type="number" inputmode="numeric" min="1"'});
+    if (k === 'qty') return input(k, {attrs: 'type="number" inputmode="numeric" min="1"', placeholder: tr('addNumber'), cls: 'ad-field-qty'});
     if (k === 'brand') return input(k, {attrs: 'list="brands"'});
     if (k === 'color') return input(k, {value: showColor(it.color), attrs: 'list="colours"'});
     if (k === 'season') return `${input(k, {value: showSeason(it.season), attrs: 'list="seasons"'})}<div class="ad-chips ad-season">${seasonSuggestions(it).slice(0, 5).map(s => `<button class="ad-chip${it.season === s ? ' on' : ''}" data-season-value="${esc(s)}">${esc(showSeason(s))}</button>`).join('')}</div>`;
@@ -16521,10 +16534,7 @@ function renderItem(){
   const addable = DETAIL_ROWS.filter(k => !show(k));
   const fieldRows = ITEM_ORDER.map(k => { const html = field(k); return html && shownOpt.has(k) ? `<div class="ad-optional">${html}<button type="button" class="ad-optcancel" data-cancel-opt="${k}" aria-label="${esc(tr('cancel'))} ${esc(tr('f_' + k))}">×</button></div>` : html; }).join('');
   const isOutNow = isOut(it);
-  const detailList = DETAIL_ROWS.map(k => {
-    const on = show(k);
-    return `<button type="button" class="ad-row ad-detrow"${on ? ' disabled' : ` data-addopt="${k}"`}><span class="ad-detic">${DETICON[k]}</span><span class="ad-lbl">${esc(DETLABEL(k))}</span><span class="ad-detval">${on ? esc(detailSummary(it, k)) : `<em>${esc(tr('addVerbLbl'))}</em>`}</span></button>`;
-  }).join('');
+  const detailList = DETAIL_ROWS.filter(k => !show(k)).map(k => `<button type="button" class="ad-row ad-detrow" data-addopt="${k}"><span class="ad-detic">${DETICON[k]}</span><span class="ad-lbl">${esc(DETLABEL(k))}</span><span class="ad-detval"><em>${esc(tr('addNamed', DETLABEL(k).toLowerCase()))}</em></span></button>`).join('');
   const remindOn = !!(it.remindMonths || it.remindAt);
   const locPath = b.loose ? `${placeName(b.placeId)} · ${tr('notInBoxShort')}` : `${placeName(b.placeId)} · ${boxChain(b).map(x => x.code + (x.name ? ' ' + x.name : '')).join(' › ')}`;
   const outNow = isOut(it);
@@ -16558,9 +16568,9 @@ function renderItem(){
     ${entityInfo(it, b)}
     <div class="ad-locrow"><span class="ad-gps" aria-hidden="true">${ICON.pin}</span><span class="ad-loc-text">${esc(locPath)}</span><button type="button" class="ad-chg" data-act="moveitem2">${tr('boxWhereChange')}</button></div>
     <section class="ad-detgroup">
-      <button type="button" class="ad-dethead" data-act="togdetails" aria-expanded="${itemDetailsOpen ? 'true' : 'false'}"><span>${esc(tr('boxDetails'))}</span>${CHEV}</button>
+      <button type="button" class="ad-dethead" data-act="togdetails" aria-expanded="${itemDetailsOpen ? 'true' : 'false'}"><span>${esc(tr('boxDetails'))}</span><span class="lgh-fold${itemDetailsOpen ? '' : ' shut'}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>
       <section class="ad-rows ad-visible">${fieldRows}</section>
-      ${itemDetailsOpen ? `<section class="ad-rows ad-addlist">${detailList}</section>` : ''}
+      ${itemDetailsOpen && detailList ? `<section class="ad-rows ad-addlist">${detailList}</section>` : ''}
     </section>
     <div class="ad-label">${esc(tr('remindUnused'))}</div>
     <section class="ad-rows">
@@ -20650,6 +20660,11 @@ Object.assign(STR.sv, {pasteCode: 'Klistra in koden', noCodeCopied: 'Ingen kod k
 Object.assign(STR.en, {newThing: 'New thing', askAI: 'Ask · beta', searchWord: 'Search', newBox: 'New box'});
 Object.assign(STR.en, {cat_none: 'No category', cat_clothes: 'Clothes', cat_shoes: 'Shoes', cat_kids: 'Kids', cat_sports: 'Sports', cat_tech: 'Tech', cat_tools: 'Tools', cat_music: 'Music', cat_other: 'Other'});
 Object.assign(STR.sv, {cat_none: 'Ingen kategori', cat_clothes: 'Kläder', cat_shoes: 'Skor', cat_kids: 'Barn', cat_sports: 'Sport', cat_tech: 'Teknik', cat_tools: 'Verktyg', cat_music: 'Musik', cat_other: 'Annat'});
+Object.assign(STR.en, {addNumber: 'Add number', addNamed: n => `Add ${n}`});
+Object.assign(STR.sv, {addNumber: 'Ange antal', addNamed: n => `Lägg till ${n}`});
+Object.assign(STR.da, {addNumber: 'Tilføj antal', addNamed: n => `Tilføj ${n}`});
+Object.assign(STR.nb, {addNumber: 'Legg til antall', addNamed: n => `Legg til ${n}`});
+Object.assign(STR.fi, {addNumber: 'Lisää määrä', addNamed: n => `Lisää ${n}`});
 Object.assign(STR.en, {itemNewTitle: 'New item', takePhotoItem: 'Take photo', todayBtn: 'Today', remindUnused: 'Remind if unused', attachReceiptLbl: 'Receipt, warranty or manual', chooseFileLbl: 'Choose file', warrantyUntilLbl: 'Warranty until', addVerbLbl: 'Add'});
 Object.assign(STR.sv, {itemNewTitle: 'Ny sak', takePhotoItem: 'Ta foto', todayBtn: 'Idag', remindUnused: 'Påminn om oanvänd', attachReceiptLbl: 'Kvitto, garanti eller manual', chooseFileLbl: 'Välj fil', warrantyUntilLbl: 'Garanti till', addVerbLbl: 'Lägg till'});
 Object.assign(STR.en, {addItemBox: 'Add item + box', addItemAnother: 'Add item + another'});
@@ -21163,7 +21178,7 @@ document.addEventListener('click', e => {
   const r = e.target.closest('[data-remind]'), l = e.target.closest('[data-loandue]');
   if (!r && !l) return;
   if (flushItem) flushItem();
-  if (r){ const v = r.dataset.remind; if (v === 'pick'){ showRemindPick = true; saveItem(x => { delete x.remindMonths; }, true); openDatePicker(app.querySelector('[data-f="remindAt"]')); return; } showRemindPick = false; saveItem(x => { delete x.remindAt; if (+v) x.remindMonths = +v; else delete x.remindMonths; }, true); if (+v) reminderPermissionNudge(); return; }
+  if (r){ const v = r.dataset.remind; if (v === 'pick'){ showRemindPick = true; render(); openDatePicker(app.querySelector('[data-f="remindAt"]')); return; } showRemindPick = false; saveItem(x => { delete x.remindAt; if (+v) x.remindMonths = +v; else delete x.remindMonths; }, true); if (+v) reminderPermissionNudge(); return; }
   const v = l.dataset.loandue;
   if (v === 'pick'){ showLoanPick = true; render(); openDatePicker(app.querySelector('[data-f="loanDue"]')); return; }
   showLoanPick = false; saveItem(x => { x.loanDue = addDays(x.loanSince || today(), +v); }, true);
