@@ -1450,6 +1450,51 @@ textarea.title{display:block;resize:none;overflow:hidden;line-height:1.3;min-hei
 .lgh-fold{min-width:34px}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* ---------- 2026-11-18.1: item details as expandable rows ---------- */
+.detrows{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:var(--r-3);background:var(--surface);overflow:hidden}
+.detrow{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:10px 14px;border:none;border-top:1px solid var(--line);background:none;font-size:var(--fs-3);font-weight:500;color:var(--text);text-align:left;cursor:pointer}
+.detrow:first-child{border-top:none}
+.detrow:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.detplus{color:var(--primary);font-size:var(--fs-4);font-weight:600;line-height:1}
+
+/* ---------- 2026-11-23.4: box editor ---------- */
+.sgbx{max-width:390px;border:1px solid var(--line);border-radius:var(--r-4);overflow:hidden;background:var(--bg);box-shadow:var(--sh-1)}
+.sgbx-head{min-height:58px;padding:8px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);background:var(--surface)}
+.sgbx-code{min-width:50px;height:34px;padding:0 4px;display:grid;place-items:center;border-radius:var(--r-2);background:var(--lav-3);color:var(--ink);font-family:var(--caps);font-size:var(--fs-0);font-weight:700}
+.sgbx-head strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-3)}
+.sgbx-close{border:0;background:transparent;color:var(--text);font-size:var(--fs-5)}
+.sgbx-main{display:grid;gap:8px;padding:12px 16px 16px}
+.sgbx-card{padding:12px;border:1px solid var(--line);border-radius:var(--r-4);background:var(--surface)}
+.sgbx-hero{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.sgbx-photo{width:64px;height:64px;display:grid;place-items:center;border:1.5px dashed var(--lav);border-radius:var(--r-4);color:var(--primary)}
+.sgbx-photo svg{width:40px;height:40px}
+.sgbx-photo svg path{fill:var(--box);stroke:var(--box-edge);stroke-width:1}
+.sgbx-photo svg rect{fill:var(--box-lid)}
+.sgbx-name{padding:4px;border-bottom:2px solid var(--primary);color:var(--muted);font-size:var(--fs-2)}
+.sgbx-type{display:flex;gap:3px;margin-top:8px;padding:3px;border-radius:var(--r-round);background:var(--lav-3)}
+.sgbx-type span{flex:1;padding:5px;text-align:center;color:var(--muted);font-size:var(--fs-1);font-weight:600}
+.sgbx-type .on{border-radius:var(--r-round);background:var(--surface);color:var(--primary);box-shadow:var(--sh-1)}
+.sgbx-where{display:flex;align-items:center;gap:8px;min-height:38px;color:var(--muted);font-size:var(--fs-2)}
+.sgbx-where svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
+.sgbx-change{margin-left:auto;padding:4px 10px;border-radius:var(--r-round);background:var(--lav-3);color:var(--primary);font-weight:600}
+.sgbx-section{margin:8px 4px 0;color:var(--muted);font-family:var(--caps);font-size:var(--fs-1);font-weight:700;letter-spacing:.06em}
+.sgbx-rows{padding:0 12px}
+.sgbx-row{min-height:52px;display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);font-size:var(--fs-2)}
+.sgbx-row:first-child{border-top:0}
+.sgbx-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:var(--r-3);background:var(--lav-3);color:var(--muted);flex:none}
+.sgbx-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.sgbx-val{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.sgbx-val svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.sgbx-row b{flex:1;font-weight:500}
+.sgbx-row span:last-child{color:var(--muted)}
+.sgbx-tags{display:flex;gap:8px;align-items:center}
+.sgbx-tag{padding:6px 10px;border-radius:var(--r-round);background:var(--lav-2);font-size:var(--fs-2)}
+.sgbx-footer{display:flex;flex-direction:column;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:var(--surface)}
+.sgbx-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sgbx-actions .btn{padding:8px 6px;font-size:var(--fs-1)}
+.sgbx-footer>.btn{width:100%}
+
+
 /* ---- the style guide page itself (not part of the app) ---- */
 .sg{max-width:880px;margin:0 auto;padding:24px 16px 80px}
 .sg h1{font-family:var(--caps);color:var(--ink);font-size:var(--fs-6);margin:0}
@@ -1480,14 +1525,21 @@ textarea.title{display:block;resize:none;overflow:hidden;line-height:1.3;min-hei
 .icocell small{color:var(--muted);font-size:var(--fs-1)}
 table.words{border-collapse:collapse;width:100%;font-size:var(--fs-2)}
 table.words td,table.words th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;color:var(--text)}
+.ad-live{max-width:420px;margin:0 auto;border:1.5px solid var(--line);border-radius:var(--r-4);overflow:hidden;background:var(--bg)}
+.ad-live .live-ctl{display:flex;flex-direction:column;gap:6px;align-items:center;padding:10px;background:var(--surface);border-bottom:1px solid var(--line)}
+.ad-live .live-sheet{height:600px;min-height:0}
+.ad-live[data-mode="new"] .edit-only{display:none}
+.ad-live[data-mode="edit-item"] .new-only,.ad-live[data-mode="edit-box"] .new-only{display:none}
+.ad-live[data-type="item"] .box-only{display:none}
+.ad-live[data-type="box"] .item-only{display:none}
 </style>
 </head>
 <body>
 <div class="sg">
   <div class="sgbar">
-    <h1>Designsystem</h1><span class="hint">Storrrage 2026-11-10.6</span>
+    <h1>Designsystem</h1><span class="hint">Storrrage 2026-12-09.7</span>
     <div class="seg small" id="themeSeg"><button class="on" data-t="">Auto</button><button data-t="light">Ljust</button><button data-t="dark">Mörkt</button></div>
-    <nav><a href="#farger">Färger</a><a href="#typo">Typografi</a><a href="#former">Former</a><a href="#ikoner">Ikoner</a><a href="#knappar">Knappar</a><a href="#kort">Valkort</a><a href="#val">Val</a><a href="#falt">Fält</a><a href="#lador">Lådor</a><a href="#hyllor">Hyllor</a><a href="#ovrigt">Övrigt</a><a href="#regler">Regler</a></nav>
+    <nav><a href="#ny-lada">Ny låda</a><a href="#ny-sak">Ny sak</a><a href="#farger">Färger</a><a href="#typo">Typografi</a><a href="#former">Former</a><a href="#ikoner">Ikoner</a><a href="#knappar">Knappar</a><a href="#kort">Valkort</a><a href="#val">Val</a><a href="#falt">Fält</a><a href="#lador">Lådor</a><a href="#hyllor">Hyllor</a><a href="#ovrigt">Övrigt</a><a href="#regler">Regler</a></nav>
   </div>
   <p class="lead">Den här sidan använder exakt samma CSS som appen och byggs om med <code>python3 build.py</code>. Ändrar du en token eller en komponent i <code>src/style.css</code> syns det här direkt. Byt tema uppe till höger.</p>
 
@@ -1572,6 +1624,31 @@ table.words td,table.words th{border-bottom:1px solid var(--line);padding:6px 8p
   </div>
   <div class="demo"><div class="row"><button class="crate"><span class="ccode"><span class="sico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M4.5 9v10a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V9M9.5 13h5"></path></svg></span>001</span><span class="cname">Julpynt, adventsljusstakar och glaskulor från farmor</span><span class="ccount">5</span></button><button class="mtoken"><span class="lcirc"><span class="ticon">🎿</span></span><span class="lname">Skidor och stavar till hela familjen</span></button><button class="rkbox" style="width:150px;height:100px" aria-label="B-003 Böcker och pärmar från universitetet 2004–2009"><span class="rklabel">003</span><span class="rkname">Böcker och pärmar från universitetet 2004–2009</span><span class="rkcount">2</span></button></div><span class="lbl">Karta (.crate) · lös sak (.mtoken) · Hyllor (.rkbox, ritad i skala)</span></div>
 
+  <h3>Lådform</h3>
+  <p class="lead">Ny låda: plats och storlek öppnas i egna ark. Extra åtgärder ligger ovanför huvudknappen.</p>
+  <div class="demo narrow">
+    <div class="sgbx">
+      <header class="sgbx-head"><span class="sgbx-code">B-001</span><strong>Ny låda i Källaren</strong><button class="sgbx-close" aria-label="Stäng">×</button></header>
+      <main class="sgbx-main">
+        <section class="sgbx-card sgbx-hero">
+          <div class="sgbx-photo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 25h44v28.5a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z"/><rect x="7" y="16" width="50" height="11" rx="2.2"/><rect x="28.5" y="16" width="7" height="11" fill="var(--box-tape)"/><rect x="16" y="34" width="32" height="15" rx="2" fill="var(--box-label)"/></svg></div>
+          <div><div class="sgbx-name">Valfritt lådnamn</div><div class="sgbx-type"><span>Sak</span><span class="on">Låda</span></div></div>
+        </section>
+        <div class="sgbx-where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Källaren · fristående</span><span class="sgbx-change">Ändra</span></div>
+        <div class="sgbx-section">DETALJER</div>
+        <section class="sgbx-card sgbx-rows">
+          <div class="sgbx-row"><span class="sgbx-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/></svg></span><b>Storlek</b><span class="sgbx-val">Flyttkartong 60×40×40 cm<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
+          <div class="sgbx-row"><span class="sgbx-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span><b>Status</b><span class="sgbx-val">Lägg till<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
+          <div class="sgbx-row"><span class="sgbx-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg></span><b>Anteckningar</b><span class="sgbx-val">Lägg till<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
+        </section>
+        <div class="sgbx-section">TAGGAR</div>
+        <div class="sgbx-tags"><span class="sgbx-tag">Vinter</span><span class="tag">+ Tagg</span></div>
+      </main>
+      <footer class="sgbx-footer"><div class="sgbx-actions"><button class="btn quiet">Låda + sak</button><button class="btn quiet">Låda + en till</button></div><button class="btn primary">Lägg till låda</button><span class="center hint">Avbryt</span></footer>
+    </div>
+    <span class="lbl">Ny låda · 360 px</span>
+  </div>
+
   <h2 class="sgh" id="ovrigt">Övrigt</h2>
   <div class="demo narrow">
     <div class="toast act" style="position:static;transform:none;opacity:1;display:flex"><span>B-003 flyttad</span><button class="linkbtn">Ångra</button></div><span class="lbl">Notis med åtgärd</span>
@@ -1613,6 +1690,124 @@ table.words td,table.words th{border-bottom:1px solid var(--line);padding:6px 8p
     </div><span class="lbl">Rumsmarkörer + namngiven lista + stabil detaljvy för en golvstapel</span>
   </div>
 
+  <h2 class="sgh" id="ny-sak">Ny sak / redigera sak</h2>
+  <p class="lead">Itemsidan i appen. Växlaren Sak / Låda visas bara när en sak läggs till, och byter till lådformuläret. Språk och läge kan väljas här.</p>
+  <div class="ad-live" data-mode="new" data-type="item">
+    <div class="live-ctl">
+      <div class="seg small" role="group" aria-label="Språk"><button type="button" data-lang="en" class="on">EN</button><button type="button" data-lang="sv" class="">SV</button><button type="button" data-lang="da" class="">DA</button><button type="button" data-lang="nb" class="">NB</button><button type="button" data-lang="fi" class="">FI</button></div>
+      <div class="seg small" role="group" aria-label="Läge"><button type="button" data-mode-btn="new" class="on">New (last used)</button><button type="button" data-mode-btn="edit-item" class="">Edit item</button><button type="button" data-mode-btn="edit-box" class="">Edit box</button></div>
+    </div>
+    <div class="ad-editor live-sheet">
+      <header class="ad-head">
+        <span class="ad-hdric item-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>
+        <span class="ad-code box-only">B-014</span>
+        <div class="ad-ttl"><span class="ad-head-sub" data-compose="title"></span></div>
+        <button type="button" class="ad-x" aria-label="Stäng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <main class="ad-main">
+        <section class="ad-card ad-hero">
+          <div class="ad-photo-wrap">
+            <div class="ad-photo-pick"><span class="item-only ad-photo-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span><span class="box-only"><svg class="boxart" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 25h44v28.5a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#B5824A"/><rect x="7" y="16" width="50" height="11" rx="2.2" fill="#C99A62"/><rect x="10" y="27" width="44" height="2.6" fill="#8C5E2E"/><rect x="28.5" y="16" width="7" height="11" fill="#E6C894"/><rect x="16" y="34" width="32" height="15" rx="2" fill="#FFF7EA"/><text x="32" y="45.4" text-anchor="middle" font-family="Montserrat,Poppins,Arial,sans-serif" font-weight="800" font-size="11" fill="#5A3FB8">14</text></svg></span></div>
+            <button type="button" class="ad-cam" aria-label="Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+          </div>
+          <div class="ad-right">
+            <label class="ad-name"><input data-name aria-label="Namn"></label>
+            <div class="ad-acts edit-only"><button type="button" class="ad-pill ad-out"aria-pressed="false"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><span data-t="takeOut"></span></button><button type="button" class="ad-pill ad-fav"aria-pressed="false"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span data-t="favorite"></span></button></div>
+            <div class="ad-seg ad-type new-only" role="group"><button type="button" data-type-btn="item" class="on"><span data-t="typeItem"></span></button><button type="button" data-type-btn="box"><span data-t="typeBox"></span></button></div>
+          </div>
+        </section>
+        <button type="button" class="ad-where"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="8.5" r="2.2"/></svg><span class="ad-where-text" data-compose="where"></span><span class="ad-chg" data-t="change"></span></button>
+        <div class="ad-label" data-t="details"></div>
+        <section class="ad-rows">
+          <button type="button" class="ad-row ad-choice item-only"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span><span class="ad-lbl" data-t="brand"></span><span class="ad-val" data-t="add"></span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="ad-row ad-choice item-only"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v2M12 16v2"/></svg></span><span class="ad-lbl" data-t="value"></span><span class="ad-val set">1 200 kr</span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="ad-row ad-choice box-only"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/></svg></span><span class="ad-lbl" data-t="size"></span><span class="ad-val set" data-t="sizeValue"></span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="ad-row ad-choice box-only"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span><span class="ad-lbl" data-t="status"></span><span class="ad-val" data-t="add"></span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="ad-row ad-choice"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg></span><span class="ad-lbl" data-t="notes"></span><span class="ad-val" data-t="add"></span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="ad-row more"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ad-lbl"><span class="item-only" data-t="more" data-n="7"></span><span class="box-only" data-t="more" data-n="2"></span></span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </section>
+        <div class="ad-label item-only" data-t="remind"></div>
+        <section class="ad-rows item-only">
+          <button type="button" class="ad-row ad-choice"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span class="ad-lbl" data-t="lastUsed"></span><span class="ad-val" data-t="add"></span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="ad-row" role="switch" aria-checked="false"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></span><span class="ad-lbl" data-t="remind"></span><span class="ad-switch" aria-hidden="true"></span></button>
+        </section>
+        <div class="ad-label item-only" data-t="attachments"></div>
+        <section class="ad-rows item-only">
+          <button type="button" class="ad-row ad-choice"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg></span><span class="ad-lbl" data-t="receipt"></span><span class="ad-val set">0</span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </section>
+        <div class="ad-label" data-t="tags"></div>
+        <div class="ad-tags"><span class="ad-tag">Winter<button type="button" aria-label="Ta bort">×</button></span><button type="button" class="ad-tag add" data-plus-tag></button></div>
+      </main>
+      <footer class="ad-foot">
+        <div class="ad-foot-row new-only item-only"><button type="button" class="btn quiet" data-t="addItemBox"></button><button type="button" class="btn quiet" data-t="addItemAnother"></button></div>
+        <div class="ad-foot-row new-only box-only"><button type="button" class="btn quiet" data-t="addBoxItem"></button><button type="button" class="btn quiet" data-t="addBoxAnother"></button></div>
+        <button type="button" class="btn primary block new-only item-only" data-t="addItem"></button>
+        <button type="button" class="btn primary block new-only box-only" data-t="addBox"></button>
+        <button type="button" class="btn primary block edit-only" data-t="save"></button>
+        <button type="button" class="ad-cancel" data-t="cancel"></button>
+      </footer>
+    </div>
+  </div>
+
+  <h2 class="sgh" id="ny-lada">Ny låda / redigera låda</h2>
+  <p class="lead">Lådformuläret i appen. Samma kort, rader och knappar som itemsidan, med lådans egna fält. Språk och läge kan väljas här.</p>
+  <div class="ad-live" data-mode="new" data-type="box">
+    <div class="live-ctl">
+      <div class="seg small" role="group" aria-label="Språk"><button type="button" data-lang="en" class="on">EN</button><button type="button" data-lang="sv" class="">SV</button><button type="button" data-lang="da" class="">DA</button><button type="button" data-lang="nb" class="">NB</button><button type="button" data-lang="fi" class="">FI</button></div>
+      <div class="seg small" role="group" aria-label="Läge"><button type="button" data-mode-btn="new" class="on">New (last used)</button><button type="button" data-mode-btn="edit-item" class="">Edit item</button><button type="button" data-mode-btn="edit-box" class="">Edit box</button></div>
+    </div>
+    <div class="ad-editor live-sheet">
+      <header class="ad-head">
+        <span class="ad-hdric item-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>
+        <span class="ad-code box-only">B-014</span>
+        <div class="ad-ttl"><span class="ad-head-sub" data-compose="title"></span></div>
+        <button type="button" class="ad-x" aria-label="Stäng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <main class="ad-main">
+        <section class="ad-card ad-hero">
+          <div class="ad-photo-wrap">
+            <div class="ad-photo-pick"><span class="item-only ad-photo-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span><span class="box-only"><svg class="boxart" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 25h44v28.5a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#B5824A"/><rect x="7" y="16" width="50" height="11" rx="2.2" fill="#C99A62"/><rect x="10" y="27" width="44" height="2.6" fill="#8C5E2E"/><rect x="28.5" y="16" width="7" height="11" fill="#E6C894"/><rect x="16" y="34" width="32" height="15" rx="2" fill="#FFF7EA"/><text x="32" y="45.4" text-anchor="middle" font-family="Montserrat,Poppins,Arial,sans-serif" font-weight="800" font-size="11" fill="#5A3FB8">14</text></svg></span></div>
+            <button type="button" class="ad-cam" aria-label="Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+          </div>
+          <div class="ad-right">
+            <label class="ad-name"><input data-name aria-label="Namn"></label>
+            <div class="ad-acts edit-only"><button type="button" class="ad-pill ad-out"aria-pressed="false"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><span data-t="takeOut"></span></button><button type="button" class="ad-pill ad-fav"aria-pressed="false"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span data-t="favorite"></span></button></div>
+            <div class="ad-seg ad-type new-only" role="group"><button type="button" data-type-btn="item" class="on"><span data-t="typeItem"></span></button><button type="button" data-type-btn="box"><span data-t="typeBox"></span></button></div>
+          </div>
+        </section>
+        <button type="button" class="ad-where"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="8.5" r="2.2"/></svg><span class="ad-where-text" data-compose="where"></span><span class="ad-chg" data-t="change"></span></button>
+        <div class="ad-label" data-t="details"></div>
+        <section class="ad-rows">
+          <button type="button" class="ad-row ad-choice item-only"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span><span class="ad-lbl" data-t="brand"></span><span class="ad-val" data-t="add"></span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="ad-row ad-choice item-only"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v2M12 16v2"/></svg></span><span class="ad-lbl" data-t="value"></span><span class="ad-val set">1 200 kr</span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="ad-row ad-choice box-only"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/></svg></span><span class="ad-lbl" data-t="size"></span><span class="ad-val set" data-t="sizeValue"></span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="ad-row ad-choice box-only"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span><span class="ad-lbl" data-t="status"></span><span class="ad-val" data-t="add"></span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="ad-row ad-choice"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg></span><span class="ad-lbl" data-t="notes"></span><span class="ad-val" data-t="add"></span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="ad-row more"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ad-lbl"><span class="item-only" data-t="more" data-n="7"></span><span class="box-only" data-t="more" data-n="2"></span></span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </section>
+        <div class="ad-label item-only" data-t="remind"></div>
+        <section class="ad-rows item-only">
+          <button type="button" class="ad-row ad-choice"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span class="ad-lbl" data-t="lastUsed"></span><span class="ad-val" data-t="add"></span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="ad-row" role="switch" aria-checked="false"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></span><span class="ad-lbl" data-t="remind"></span><span class="ad-switch" aria-hidden="true"></span></button>
+        </section>
+        <div class="ad-label item-only" data-t="attachments"></div>
+        <section class="ad-rows item-only">
+          <button type="button" class="ad-row ad-choice"><span class="ad-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg></span><span class="ad-lbl" data-t="receipt"></span><span class="ad-val set">0</span><svg class="ad-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </section>
+        <div class="ad-label" data-t="tags"></div>
+        <div class="ad-tags"><span class="ad-tag">Winter<button type="button" aria-label="Ta bort">×</button></span><button type="button" class="ad-tag add" data-plus-tag></button></div>
+      </main>
+      <footer class="ad-foot">
+        <div class="ad-foot-row new-only item-only"><button type="button" class="btn quiet" data-t="addItemBox"></button><button type="button" class="btn quiet" data-t="addItemAnother"></button></div>
+        <div class="ad-foot-row new-only box-only"><button type="button" class="btn quiet" data-t="addBoxItem"></button><button type="button" class="btn quiet" data-t="addBoxAnother"></button></div>
+        <button type="button" class="btn primary block new-only item-only" data-t="addItem"></button>
+        <button type="button" class="btn primary block new-only box-only" data-t="addBox"></button>
+        <button type="button" class="btn primary block edit-only" data-t="save"></button>
+        <button type="button" class="ad-cancel" data-t="cancel"></button>
+      </footer>
+    </div>
+  </div>
+
   <h2 class="sgh" id="regler">Regler</h2>
   <ol class="rules">
     <li>En primärknapp per vy eller ark.</li>
@@ -1651,6 +1846,49 @@ table.words td,table.words th{border-bottom:1px solid var(--line);padding:6px 8p
     document.querySelectorAll('#themeSeg button').forEach(x => x.classList.toggle('on', x === b)); draw();
   });
   draw();
+})();
+</script>
+<script>
+(function(){
+  const SL = {"en": {"typeItem": "Item", "typeBox": "Box", "newItemIn": "New item in", "boxNewIn": "New box in", "notInBoxShort": "not in a box", "alone": "on its own", "change": "Change", "pickIcon": "Change icon", "photo": "Add photo", "takeOut": "Take out", "favorite": "Favorite", "scanBarcode": "Scan barcode", "whatIsIt": "What is it?", "boxNameHint": "Optional box name", "details": "Details", "brand": "Brand", "value": "Price / value (kr)", "notes": "Notes", "size": "Size", "sizeValue": "Moving box 60×40×40 cm", "status": "Status", "more": "More details", "lastUsed": "Last time used", "remind": "Remind me if unused", "noRemind": "No reminder", "pickDate": "Pick a date", "attachments": "Attachments", "receipt": "+ Add receipt, warranty or manual", "tags": "Tags", "newTag": "Add a tag", "add": "Add", "addItemBox": "Add item + box", "addItemAnother": "Add item + another", "addItem": "Add item", "addBoxItem": "Add box + item", "addBoxAnother": "Add box + another", "addBox": "Add box", "cancel": "Cancel", "save": "Save", "saveAnother": "Save + add another", "share": "Share where it is"}, "sv": {"typeItem": "Sak", "typeBox": "Låda", "newItemIn": "Ny sak i", "boxNewIn": "Ny låda i", "notInBoxShort": "utan låda", "alone": "fristående", "change": "Ändra", "pickIcon": "Byt ikon", "photo": "Lägg till foto", "takeOut": "Ta ut", "favorite": "Favorit", "scanBarcode": "Skanna streckkod", "whatIsIt": "Vad är det?", "boxNameHint": "Valfritt lådnamn", "details": "Detaljer", "brand": "Märke", "value": "Pris / värde (kr)", "notes": "Anteckningar", "size": "Storlek", "sizeValue": "Flyttkartong 60×40×40 cm", "status": "Status", "more": "Fler detaljer", "lastUsed": "Senast använd", "remind": "Påminn om oanvänd", "noRemind": "Ingen påminnelse", "pickDate": "Välj datum", "attachments": "Bilagor", "receipt": "+ Lägg till kvitto, garanti eller manual", "tags": "Taggar", "newTag": "Lägg till en tagg", "add": "Lägg till", "addItemBox": "Sak + låda", "addItemAnother": "Sak + en till", "addItem": "Lägg till sak", "addBoxItem": "Låda + sak", "addBoxAnother": "Lägg till låda + en till", "addBox": "Lägg till låda", "cancel": "Avbryt", "save": "Spara", "saveAnother": "Spara + lägg till nästa", "share": "Dela var den finns"}, "da": {"typeItem": "Ting", "typeBox": "Kasse", "newItemIn": "Ny ting i", "boxNewIn": "Ny kasse i", "notInBoxShort": "ikke i en kasse", "alone": "alene", "change": "Ændr", "pickIcon": "Skift ikon", "photo": "Tilføj foto", "takeOut": "Tag frem", "favorite": "Favorit", "scanBarcode": "Scan stregkode", "whatIsIt": "Hvad er det?", "boxNameHint": "Valgfrit kassenavn", "details": "Detaljer", "brand": "Mærke", "value": "Pris / værdi (kr)", "notes": "Noter", "size": "Størrelse", "sizeValue": "Flyttekasse 60×40×40 cm", "status": "Status", "more": "Flere detaljer", "lastUsed": "Sidst brugt", "remind": "Påmind mig hvis ubrugt", "noRemind": "Ingen påmindelse", "pickDate": "Vælg dato", "attachments": "Bilag", "receipt": "+ Tilføj kvittering, garanti eller manual", "tags": "Tags", "newTag": "Ny", "add": "Tilføj", "addItemBox": "Ting + kasse", "addItemAnother": "Ting + en mere", "addItem": "Tilføj ting", "addBoxItem": "Kasse + ting", "addBoxAnother": "Tilføj kasse + en til", "addBox": "Tilføj kasse", "cancel": "Annuller", "save": "Gem", "saveAnother": "Gem + tilføj en til", "share": "Del hvor den er"}, "nb": {"typeItem": "Ting", "typeBox": "Eske", "newItemIn": "Ny ting i", "boxNewIn": "Ny eske i", "notInBoxShort": "ikke i en eske", "alone": "alene", "change": "Endre", "pickIcon": "Bytt ikon", "photo": "Legg til bilde", "takeOut": "Ta fram", "favorite": "Favoritt", "scanBarcode": "Skann strekkode", "whatIsIt": "Hva er det?", "boxNameHint": "Valgfritt eskenavn", "details": "Detaljer", "brand": "Merke", "value": "Pris / verdi (kr)", "notes": "Notater", "size": "Størrelse", "sizeValue": "Flytteeske 60×40×40 cm", "status": "Status", "more": "Flere detaljer", "lastUsed": "Sist brukt", "remind": "Påminn meg hvis ubrukt", "noRemind": "Ingen påminnelse", "pickDate": "Velg dato", "attachments": "Vedlegg", "receipt": "+ Legg til kvittering, garanti eller bruksanvisning", "tags": "Stikkord", "newTag": "Ny", "add": "Legg til", "addItemBox": "Ting + eske", "addItemAnother": "Ting + en til", "addItem": "Legg til ting", "addBoxItem": "Eske + ting", "addBoxAnother": "Legg til eske + en til", "addBox": "Legg til eske", "cancel": "Avbryt", "save": "Lagre", "saveAnother": "Lagre + legg til en til", "share": "Del hvor den er"}, "fi": {"typeItem": "Tavara", "typeBox": "Laatikko", "newItemIn": "Uusi tavara paikassa", "boxNewIn": "Uusi laatikko paikassa", "notInBoxShort": "ei laatikossa", "alone": "itsekseen", "change": "Muuta", "pickIcon": "Vaihda kuvake", "photo": "Lisää kuva", "takeOut": "Ota esiin", "favorite": "Suosikki", "scanBarcode": "Skannaa viivakoodi", "whatIsIt": "Mikä se on?", "boxNameHint": "Valinnainen laatikon nimi", "details": "Tiedot", "brand": "Merkki", "value": "Hinta / arvo (kr)", "notes": "Muistiinpanot", "size": "Koko", "sizeValue": "Muuttolaatikko 60×40×40 cm", "status": "Tila", "more": "Lisätietoja", "lastUsed": "Viimeksi käytetty", "remind": "Muistuta, jos käyttämättä", "noRemind": "Ei muistutusta", "pickDate": "Valitse päivä", "attachments": "Liitteet", "receipt": "+ Lisää kuitti, takuu tai ohje", "tags": "Tunnisteet", "newTag": "Uusi", "add": "Lisää", "addItemBox": "Tavara + laatikko", "addItemAnother": "Tavara + uusi", "addItem": "Lisää tavara", "addBoxItem": "Laatikko + tavara", "addBoxAnother": "Lisää laatikko + toinen", "addBox": "Lisää laatikko", "cancel": "Peruuta", "save": "Tallenna", "saveAnother": "Tallenna + lisää toinen", "share": "Jaa sijainti"}};
+  const PLACE = 'Vinden';
+  const LANG_NAME = {en:'en', sv:'sv', da:'da', nb:'nb', fi:'fi'};
+  function T(l, id){ return (SL[l] && SL[l][id]) || SL.en[id] || id; }
+  document.querySelectorAll('.ad-live').forEach(function(root){
+    let lang = 'en';
+    let mode = root.dataset.mode;
+    let type = root.dataset.type;
+    const names = {item:'Vinterdäck 205/55 R16', box:'Julpynt'};
+    function paint(){
+      const eff = mode === 'edit-box' ? 'box' : mode === 'edit-item' ? 'item' : type;
+      root.dataset.mode = mode;
+      root.dataset.type = eff;
+      root.querySelectorAll('[data-t]').forEach(function(el){
+        let s = T(lang, el.dataset.t);
+        if (el.dataset.n) s += ' (' + el.dataset.n + ')';
+        el.textContent = s;
+      });
+      root.querySelector('[data-plus-tag]').textContent = '+ ' + T(lang, 'newTag');
+      root.querySelector('[data-compose="where"]').textContent = PLACE + ' · ' + T(lang, eff === 'box' ? 'alone' : 'notInBoxShort');
+      const name = eff === 'box' ? (mode === 'edit-box' ? names.box : '') : names.item;
+      const input = root.querySelector('[data-name]');
+      input.value = name;
+      input.placeholder = T(lang, eff === 'box' ? 'boxNameHint' : 'whatIsIt');
+      let title;
+      if (mode === 'new') title = T(lang, eff === 'box' ? 'boxNewIn' : 'newItemIn') + ' ' + PLACE;
+      else if (eff === 'box') title = 'B-014 · ' + names.box;
+      else title = names.item;
+      root.querySelector('[data-compose="title"]').textContent = title;
+      root.querySelectorAll('[data-lang]').forEach(function(b){ b.classList.toggle('on', b.dataset.lang === lang); });
+      root.querySelectorAll('[data-mode-btn]').forEach(function(b){ b.classList.toggle('on', b.dataset.modeBtn === mode); });
+      root.querySelectorAll('[data-type-btn]').forEach(function(b){ b.classList.toggle('on', b.dataset.typeBtn === type); });
+    }
+    root.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ lang = b.dataset.lang; paint(); }); });
+    root.querySelectorAll('[data-mode-btn]').forEach(function(b){ b.addEventListener('click', function(){ mode = b.dataset.modeBtn; paint(); }); });
+    root.querySelectorAll('[data-type-btn]').forEach(function(b){ b.addEventListener('click', function(){ type = b.dataset.typeBtn; paint(); }); });
+    root.querySelectorAll('[role="switch"]').forEach(function(b){ b.addEventListener('click', function(){ const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); }); });
+    paint();
+  });
 })();
 </script>
 </body>
