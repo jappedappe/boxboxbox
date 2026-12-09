@@ -12,7 +12,7 @@ const fmtDate = iso => iso ? new Date(iso).toLocaleDateString('sv-SE') : '';
 const fmtStamp = iso => iso ? new Date(iso).toLocaleString('sv-SE', {dateStyle:'short', timeStyle:'short'}) : '';
 const clone = o => JSON.parse(JSON.stringify(o));
 
-const APP_VERSION = '2026-11-30.1';
+const APP_VERSION = '2026-12-09.7';
 let boxes = [], ready = false, lastBackup = null;
 let household = [], me = '', notes = [], recentOwners = [];
 let places = [], currentPlace = 'all';
@@ -612,7 +612,7 @@ const STR = {
     whatIsIt: 'What is it?', whereIs: 'Where it is', addDetail: 'Add details', lastUsed: 'Last time used', remind: 'Remind me if unused', noRemind: 'No reminder',
     remindM: m => m === 12 ? 'After 1 year' : m === 24 ? 'After 2 years' : `After ${m} months`, notify: d => `notify ${d}`,     attachments: 'Attachments', addAttach: '+ Add receipt, warranty or manual', documents: 'Documents & receipts', addDocument: '+ Add document or receipt', noDocuments: 'No documents yet.', linkToItem: 'Link to item', notLinked: 'Not linked to an item', linkedDocuments: 'Linked documents', document: 'Document',
     tags: 'Tags', registered: (d, by) => `Registered ${d}${by ? ` by ${by}` : ''}.`, storedSince: d => `Stored since ${d}.`, changed: d => `Last changed ${d}.`,
-    delItem: 'Delete item', done: 'Done', save: 'Save', saveAnother: 'Save + add another', saved: 'Saved.', savedNext: n => `${n} saved. Add the next one.`, nameFirst: 'Give it a name first.',
+    delItem: 'Delete item', done: 'Done', save: 'Save', saveAnother: 'Save + add another', saved: 'Saved.', savedNext: n => `${n} saved. Add the next one.`, nameFirst: 'Give it a name first.', itemMoveFailed: 'Couldn’t update the item location. Try again.',
     f_size: 'Size', f_brand: 'Brand', f_value: 'Price / value (kr)', f_model: 'Model', f_qty: 'Quantity', f_owner: 'Whose & status', f_color: 'Colour', f_season: 'Season', f_serial: 'Serial number',
     f_category: 'Category', f_spot: 'Where exactly', f_notes: 'Notes', whose: 'Whose is it', belongsTo: 'Belongs to', status: 'Status', loanTo: 'Loaned out to', givenAwayTo: 'Given away to', shared: 'Shared',
     st_store: 'In storage', st_loan: 'Loaned', st_loan_out: 'Loaned out', st_sale: 'For sale', st_sold: 'Sold', st_given: 'Give away', st_throw: 'Throw away', st_custom: 'Other…',
@@ -651,7 +651,7 @@ const STR = {
     whatIsIt: 'Vad är det?', whereIs: 'Var den finns', addDetail: 'Lägg till detaljer', lastUsed: 'Senast använd', remind: 'Påminn om oanvänd', noRemind: 'Ingen påminnelse',
     remindM: m => m === 12 ? 'Efter 1 år' : m === 24 ? 'Efter 2 år' : `Efter ${m} månader`, notify: d => `påminnelse ${d}`,     attachments: 'Bilagor', addAttach: '+ Lägg till kvitto, garanti eller manual', documents: 'Dokument och kvitton', addDocument: '+ Lägg till dokument eller kvitto', noDocuments: 'Inga dokument än.', linkToItem: 'Koppla till sak', notLinked: 'Inte kopplat till någon sak', linkedDocuments: 'Kopplade dokument', document: 'Dokument',
     tags: 'Taggar', registered: (d, by) => `Registrerad ${d}${by ? ` av ${by}` : ''}.`, storedSince: d => `Förvaras sedan ${d}.`, changed: d => `Senast ändrad ${d}.`,
-    delItem: 'Ta bort sak', done: 'Klar', save: 'Spara', saveAnother: 'Spara + lägg till nästa', saved: 'Sparat.', savedNext: n => `${n} sparad. Lägg till nästa.`, nameFirst: 'Ge den ett namn först.',
+    delItem: 'Ta bort sak', done: 'Klar', save: 'Spara', saveAnother: 'Spara + lägg till nästa', saved: 'Sparat.', savedNext: n => `${n} sparad. Lägg till nästa.`, nameFirst: 'Ge den ett namn först.', itemMoveFailed: 'Kunde inte ändra sakens plats. Försök igen.',
     f_size: 'Storlek', f_brand: 'Märke', f_value: 'Pris / värde (kr)', f_model: 'Modell', f_qty: 'Antal', f_owner: 'Vems & status', f_color: 'Färg', f_season: 'Säsong', f_serial: 'Serienummer',
     f_category: 'Kategori', f_spot: 'Var exakt', f_notes: 'Anteckningar', whose: 'Vems är det', belongsTo: 'Tillhör', status: 'Status', loanTo: 'Utlånad till', givenAwayTo: 'Bortskänkt till', shared: 'Gemensam',
     st_store: 'I förrådet', st_loan: 'Lånad', st_loan_out: 'Utlånad', st_sale: 'Till salu', st_sold: 'Såld', st_given: 'Skänk bort', st_throw: 'Släng', st_custom: 'Annat…',
@@ -1047,6 +1047,11 @@ const dot = on => on ? '<i class="dot" aria-hidden="true"></i>' : '';
 function parentView(v){
   v = v || view;
   if (v.name === 'item' || v.name === 'batch'){ const b = findBox(v.boxId); if (!b) return {name: 'home', place: currentPlace}; return b.loose ? {name: 'home', place: b.placeId} : {name: 'box', boxId: b.id}; }
+  if (v.name === 'boxadd'){
+    const b = v.boxId && findBox(v.boxId), args = v.args || [];
+    const placeId = b ? b.placeId : args[0] || currentPlace, parentId = b ? b.parentId : args[1];
+    return parentId && findBox(parentId) ? {name: 'box', boxId: parentId} : {name: 'home', place: placeId};
+  }
   if (v.name === 'box'){ const b = findBox(v.boxId); if (!b) return {name: 'home', place: currentPlace}; if (!b.loose && b.parentId && findBox(b.parentId)) return {name: 'box', boxId: b.parentId}; return {name: 'home', place: b.placeId}; }
   if (v.name === 'mapfocus') return {name: 'home', place: v.place};
   if (v.name === 'collection') return {name: 'search'};
@@ -1117,9 +1122,10 @@ function render(){
   document.documentElement.lang = lang;
   document.body.classList.toggle('onboarding', view.name === 'welcome');
   document.body.classList.toggle('itemview', view.name === 'item' || view.name === 'batch' || view.name === 'boxadd');
+  document.body.classList.toggle('formpage', view.name === 'item' || view.name === 'boxadd');
   if (view.name === 'welcome') return renderWelcome();
   if (boxAddLeave && view.name !== 'boxadd'){ const leave = boxAddLeave; boxAddLeave = null; leave(); }
-  if (view.name === 'boxadd'){ if (!app.querySelector('#bSave')) renderBoxAdd(); return; }
+  if (view.name === 'boxadd'){ if (!app.querySelector('#bSave')) renderBoxAdd(); topbarUpdate(); return; }
   if ((view.name === 'box' || view.name === 'batch') && !findBox(view.boxId)) view = {name: 'home'};
   if (view.name === 'item' && !(findBox(view.boxId) && (findBox(view.boxId).items || []).some(i => i.id === view.itemId))) view = {name: 'home'};
   if (view.name === 'box') renderBox(findBox(view.boxId));
@@ -1296,7 +1302,11 @@ function topbarUpdate(){
   const p = pid && pid !== 'all' ? findPlace(pid) : null;
   sw.innerHTML = p ? `<span class="picon">${placeIcon(p)}</span><span class="sname">${esc(p.name)}</span><span class="caret">▾</span>` : `<span class="sname">${tr('allPlaces')}</span><span class="caret">▾</span>`;
   const up = parentView();
-  bk.hidden = !up; lg.hidden = false;
+  // In the item and box forms keep the back slot's width even when there is no parent, so the logo and place name stay in the same place.
+  const formScreen = view.name === 'item' || view.name === 'batch' || view.name === 'boxadd';
+  if (formScreen){ bk.hidden = false; bk.style.visibility = up ? '' : 'hidden'; bk.setAttribute('aria-hidden', up ? 'false' : 'true'); }
+  else { bk.hidden = !up; bk.style.visibility = ''; }
+  lg.hidden = false;
   bk.setAttribute('aria-label', tr('back'));
 }
 function spaceSheet(){
@@ -1318,7 +1328,7 @@ function shelfTile(b){
   const sel = selecting && selecting.has('b:' + b.id);
   const stateClass = entityStateClass(b);
   return `<button class="itile btile${b.fav ? ' fav' : ''}${b.out ? ' out' : ''}${stateClass ? ' ' + stateClass : ''}" data-open="${esc(b.id)}" data-lp="box:${esc(b.id)}"${selecting ? ` aria-pressed="${sel}"` : ''}>
-    <span class="timg">${boxArt(boxNum(b))}${b.isNew ? `<span class="newrib">${tr('newTag')}</span>` : ''}<span class="bcount">${n}</span>${presenceBadge(b.id)}${tileFresh(b)}${b.fav ? '<span class="favstar">★</span>' : ''}${dot(dueCount(x => x.id === b.id || x.parentId === b.id))}${selecting ? `<span class="selmark${sel ? ' on' : ''}" aria-hidden="true">${sel ? '✓' : ''}</span>` : ''}</span>
+    <span class="timg">${boxGlyph(b)}${b.isNew ? `<span class="newrib">${tr('newTag')}</span>` : ''}<span class="bcount">${n}</span>${presenceBadge(b.id)}${tileFresh(b)}${b.fav ? '<span class="favstar">★</span>' : ''}${dot(dueCount(x => x.id === b.id || x.parentId === b.id))}${selecting ? `<span class="selmark${sel ? ' on' : ''}" aria-hidden="true">${sel ? '✓' : ''}</span>` : ''}</span>
     <span class="ttext"><span class="tname">${esc(b.name || boxLabel(b))}</span>${entityRibbon(b)}</span></button>`;
 }
 /* the freshness dot only shows when a box is about to stop being "fresh" (not checked for ~5 months) */
@@ -1499,7 +1509,7 @@ function locationCardHTML(b, it = null){
   const place = placeName(b.placeId);
   const name = b.loose ? tr('notInBoxShort') : `${b.code} ${b.name}`;
   const detail = b.loose ? [b.zone, it && it.spot].filter(Boolean).join(' · ') : [b.location, b.stack ? `${tr('stack')} ${b.stack}` : '', b.level ? `${tr('level')} ${b.level}` : ''].filter(Boolean).join(' · ');
-  const marker = b.loose && it ? `<span class="loccard-item">${guessIcon(it)}</span>` : boxArt(boxNum(b));
+  const marker = b.loose && it ? `<span class="loccard-item">${guessIcon(it)}</span>` : boxGlyph(b);
   return `<button class="loccard" data-mapbox="${esc(b.id)}" data-mapitem="${esc(b.loose && it ? it.id : '')}" aria-label="${esc(tr('showOnMap'))}">
     <span class="loccard-scene" aria-hidden="true"><span class="loccard-grid"></span><span class="loccard-object">${marker}</span><i class="loccard-target"></i></span>
     <span class="loccard-copy"><b>${esc(place)}</b><span>${esc(name)}</span>${detail ? `<small>${esc(detail)}</small>` : ''}<em>${esc(tr('showOnMap'))}</em></span>
@@ -1933,7 +1943,7 @@ function applyKit(pid){
   const k = KITS.basement, zones = k.zones.map(z => tr(z));
   p.zones = [...new Set([...(p.zones || []), ...zones])]; metaPut('places', places).catch(() => {});
   const now = new Date().toISOString();
-  k.boxes.forEach(([nameKey, zi]) => putBox({id: newId(), code: nextCode(pid), name: tr(nameKey), placeId: pid, location: zones[zi], items: [], kit: true, createdAt: now, updatedAt: now, checkedAt: now}, true));
+  k.boxes.forEach(([nameKey, zi]) => putBox({id: newId(), code: nextCode(pid), name: tr(nameKey), placeId: pid, location: zones[zi], items: [], kit: true, createdAt: now, addedBy: me || '', updatedAt: now, checkedAt: now}, true));
   track('start_kit');
 }
 function renderWelcome(){
@@ -2111,7 +2121,7 @@ function renderSettings(){
   if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(est => { const el = $('#usage'); if (el && est.usage) el.textContent = tr(cloud.hid ? 'usageSync' : 'usage', Math.max(1, Math.round(est.usage / 1048576))); }).catch(() => {});
 }
 /* ---------- item page: name under the photo, place as a field, optional details ---------- */
-let itemDraft = null, itemEdit = null, itemCreationReturn = null, itemLeavePending = false, flushItem = null, shownOpt = new Set(), shownFor = null;
+let itemDraft = null, itemEdit = null, itemCreationReturn = null, itemLeavePending = false, flushItem = null, itemLocationDraft = null, shownOpt = new Set(), shownFor = null;
 function itemLocation(id){ return boxes.find(b => (b.items || []).some(i => i.id === id)) || null; }
 function itemRefs(it){ return [...(it.photos || []), ...(it.files || [])].map(x => x.ref).filter(Boolean); }
 function persistEditedBoxes(state, currentBoxId){
@@ -2122,6 +2132,7 @@ function persistEditedBoxes(state, currentBoxId){
 }
 function itemEditChanged(){
   if (!itemEdit) return false;
+  if (itemLocationDraft && itemLocationDraft.itemId === itemEdit.itemId) return true;
   const b = itemLocation(itemEdit.itemId), it = b && b.items.find(i => i.id === itemEdit.itemId);
   if (!it) return true;
   const original = clone(itemEdit.original), current = clone(it);
@@ -2141,6 +2152,7 @@ function commitItemEdit(){
 function discardItemEdit(){
   if (!itemEdit) return;
   const state = itemEdit, originalRefs = new Set(itemRefs(state.original));
+  if (itemLocationDraft && itemLocationDraft.itemId === state.itemId) itemLocationDraft = null;
   const currentBox = itemLocation(state.itemId), current = currentBox && currentBox.items.find(i => i.id === state.itemId);
   const newRefs = new Set(current ? itemRefs(current).filter(ref => !originalRefs.has(ref)) : []);
   for (const ref of state.removedRefs) if (!originalRefs.has(ref)) newRefs.add(ref);
@@ -2163,17 +2175,6 @@ function discardItemEdit(){
   itemEdit = null;
   newRefs.forEach(dropPhoto);
 }
-function askItemSaveDecision(){
-  return new Promise(resolve => {
-    let done = false;
-    const finish = choice => { if (done) return; done = true; resolve(choice); };
-    openSheet(`<p style="margin:0 0 16px">${esc(tr('itemSaveQ'))}</p><div class="sheet-foot">
-      <button class="btn quiet" data-itemleave="stay">${esc(tr('keepEditing'))}</button>
-      <button class="btn danger" data-itemleave="discard">${esc(tr('discardChanges'))}</button>
-      <button class="btn primary" data-itemleave="save">${esc(tr('saveChanges'))}</button></div>`, () => finish('stay'));
-    sheet.querySelectorAll('[data-itemleave]').forEach(button => button.onclick = () => { finish(button.dataset.itemleave); closeSheet(); });
-  });
-}
 async function prepareItemLeave(){
   if (!itemEdit || itemEdit.itemId !== view.itemId) return true;
   if (itemLeavePending) return false;
@@ -2186,14 +2187,8 @@ async function prepareItemLeave(){
       flushItem = null;
       return true;
     }
-    const choice = await askItemSaveDecision();
-    if (choice === 'stay') return false;
-    if (choice === 'discard') discardItemEdit();
-    else {
-      const [it] = curItem();
-      if (!(it && (it.name || '').trim())){ toast(tr('nameFirst')); return false; }
-      commitItemEdit();
-    }
+    if (!(await askConfirm(tr('discardNewItemQ'), tr('del')))) return false;
+    discardItemEdit();
     flushItem = null;
     return true;
   } finally { itemLeavePending = false; }
@@ -2217,6 +2212,7 @@ async function newItem(boxId, replace){
   leaveItemPage();
   const b = findBox(boxId); if (!b) return;
   const it = {id: newId(), name: '', category: '', value: '', storedOn: today(), notes: '', photos: [], tags: [], addedAt: new Date().toISOString(), addedBy: me || ''};
+  itemLocationDraft = null;
   itemDraft = it.id;
   itemEdit = {boxId, itemId: it.id, original: clone(it), boxUpdatedAt: b.updatedAt, removedRefs: new Set(), isNew: true};
   const nb = clone(b); nb.items = (nb.items || []).concat(it); putBox(nb, true);
@@ -2234,14 +2230,18 @@ function saveItem(mut, rerender){
   mut(x); x.updatedAt = new Date().toISOString();
   putBox(nb, !rerender);
 }
-function hasVal(it, k){ return k === 'owner' ? !!(ownerNames(it).length || it.status || it.loanTo) : (it[k] !== undefined && it[k] !== null && String(it[k]).trim() !== ''); }
+function hasVal(it, k){ return k === 'owner' ? ownerNames(it).length > 0 : k === 'status' ? !!it.status : (it[k] !== undefined && it[k] !== null && String(it[k]).trim() !== ''); }
 function finishItem(again){
   if (flushItem) flushItem();
-  const [it, b] = curItem(); if (!it) return;
-  if (!(it.name || '').trim()){ const nm = $('#fName'); if (nm){ nm.focus(); nm.classList.add('need'); } return toast(tr('nameFirst')); }
+  const [draftItem] = curItem(); if (!draftItem) return;
+  if (!(draftItem.name || '').trim()){ const nm = $('#fName'); if (nm){ nm.focus(); nm.classList.add('need'); } return toast(tr('nameFirst')); }
   flushItem = null;
+  if (!applyPendingItemLocation()) return;
+  const [savedItem, b] = curItem(); if (!savedItem || !b) return;
+  const it = savedItem;
   commitItemEdit();
   itemDraft = null;
+  itemLocationDraft = null;
   track('item_save', {photo: !!(it.photos || []).length, fields: Object.keys(it).length});
   toast(again ? tr('savedNext', it.name) : tr('saved'));
   if (again) return newItem(b.id, true);
@@ -2251,14 +2251,15 @@ function finishItem(again){
 function saveItemAndBox(){
   const [it, b] = curItem(); if (!it) return;
   if (!(it.name || '').trim()) return finishItem(false);
-  const pid = b.placeId, parent = b.loose ? null : b.id;
+  const pending = itemLocationDraft && itemLocationDraft.itemId === it.id ? itemLocationDraft : null;
+  const pid = pending ? pending.placeId : b.placeId, parent = pending ? pending.parentId : b.loose ? null : b.id;
   finishItem(false);
   boxSheet(null, pid, parent);
 }
 async function cancelNewItem(){
   if (flushItem) flushItem();
   const [it, b] = curItem(); if (!it || itemDraft !== it.id) return;
-  const hasDetails = Object.entries(it).some(([k, v]) => {
+  const hasDetails = !!(itemLocationDraft && itemLocationDraft.itemId === it.id) || Object.entries(it).some(([k, v]) => {
     if (['id', 'addedAt', 'addedBy', 'updatedAt', 'isNew'].includes(k)) return false;
     if (k === 'storedOn') return !!v && v !== today();
     if (Array.isArray(v)) return v.length > 0;
@@ -2272,6 +2273,7 @@ async function cancelNewItem(){
     [...(it.photos || []), ...(it.files || [])].forEach(p => dropPhoto(p.ref));
     itemDraft = null; itemEdit = null;
   }
+  itemLocationDraft = null;
   flushItem = null;
   const destination = itemCreationReturn; itemCreationReturn = null;
   if (destination) go(destination, {navigation: true}); else goBack();
@@ -2302,19 +2304,40 @@ function moveItemTo(boxId, itemId, sel){
   toast(tr('movedTo', to.loose ? placeName(to.placeId) : to.code));
   return to;
 }
+function saveItemLocation(itemId, dest, zone, spot){
+  const b = itemLocation(itemId); if (!b) return false;
+  const nb = clone(b), it = nb.items.find(i => i.id === itemId); if (!it) return false;
+  if (dest.loose){ if (zone) it.zone = zone; else delete it.zone; }
+  else delete it.zone;
+  if (spot) it.spot = spot; else delete it.spot;
+  it.updatedAt = new Date().toISOString();
+  putBox(nb, true);
+  if (itemEdit && itemEdit.itemId === itemId) commitItemEdit();
+  return true;
+}
+function applyPendingItemLocation(){
+  const pending = itemLocationDraft;
+  if (!pending) return true;
+  const [it, b] = curItem(); if (!it || it.id !== pending.itemId || !b) return false;
+  const dest = moveItemTo(b.id, it.id, pending.parentId || `loose:${pending.placeId}`);
+  if (!dest){ toast(tr('itemMoveFailed')); return false; }
+  if (!saveItemLocation(it.id, dest, pending.zone, pending.spot)){ toast(tr('itemMoveFailed')); return false; }
+  itemLocationDraft = null;
+  return true;
+}
 function moveTargetsHTML(cur){
   const opt = (x, depth) => `<option value="${esc(x.id)}" ${x.id === cur.id ? 'selected' : ''}>${'\u2003'.repeat(depth)}${esc(placeName(x.placeId))} · ${esc(x.code)} ${esc(x.name)}</option>` + childBoxes(x.id).sort(byCode).map(c => opt(c, depth + 1)).join('');
   return places.map(p => `<optgroup label="${esc(p.name)}"><option value="loose:${esc(p.id)}" ${cur.loose && cur.placeId === p.id ? 'selected' : ''}>${esc(p.name)}, ${tr('notInBoxShort')}</option>
     ${topBoxesIn(p.id).sort(byCode).map(x => opt(x, 0)).join('')}</optgroup>`).join('');
 }
 const PINNED_ITEM = ['qty', 'owner', 'notes'];
-const ITEM_ORDER = ['qty', 'notes', 'category', 'size', 'brand', 'value', 'warranty', 'model', 'season', 'serial', 'owner', 'spot'];
+const ITEM_ORDER = ['qty', 'notes', 'category', 'size', 'brand', 'value', 'warranty', 'model', 'season', 'serial', 'owner', 'status', 'spot'];
 const ALWAYS_ITEM = ['qty', 'notes'];
 let itemDetailsOpen = false;
-const DETAIL_ROWS = ['category', 'size', 'brand', 'value', 'warranty', 'model', 'season', 'serial', 'owner'];
+const DETAIL_ROWS = ['category', 'size', 'brand', 'value', 'warranty', 'model', 'season', 'serial', 'owner', 'status'];
 const CUR = { sv: 'SEK', en: 'SEK', da: 'DKK', nb: 'NOK', fi: 'EUR' };
 const curCode = () => CUR[lang] || 'SEK';
-const DETLABEL = k => k === 'value' ? `${tr('f_value')} (${curCode()})` : k === 'warranty' ? tr('warrantyUntilLbl') : k === 'owner' ? tr('f_owner') : tr('f_' + k);
+const DETLABEL = k => k === 'value' ? `${tr('f_value')} (${curCode()})` : k === 'warranty' ? tr('warrantyUntilLbl') : k === 'owner' ? tr('whoseLbl') : k === 'status' ? tr('status') : tr('f_' + k);
 const DETICON = {
   category: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7l8-4 8 4-8 4-8-4z"/><path d="M4 7v10l8 4 8-4V7"/></svg>',
   size: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="16" height="12" rx="2"/></svg>',
@@ -2325,6 +2348,7 @@ const DETICON = {
   season: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
   serial: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>',
   owner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  status: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h9l7 7-8 8-8-8z"/><circle cx="9" cy="9" r="1.5"/></svg>',
 };
 const CHEV = '<svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 function detailSummary(it, k){
@@ -2352,9 +2376,11 @@ function renderItem(){
   const [it, b] = curItem();
   if (shownFor !== it.id){ shownOpt = new Set(); shownFor = it.id; itemDetailsOpen = false; }
   const isNew = itemDraft === it.id;
+  const pendingLocation = itemLocationDraft && itemLocationDraft.itemId === it.id ? itemLocationDraft : null;
   const kindNow = it.category || kindOf(it);
-  const show = k => ALWAYS_ITEM.includes(k) || hasVal(it, k) || shownOpt.has(k);
+  const show = k => ALWAYS_ITEM.includes(k) || hasVal(it, k) || (k === 'spot' && pendingLocation && pendingLocation.spot) || shownOpt.has(k);
   const n = notifyAt(it), due = isDue(it), photos = it.photos || [];
+  const newPhotoArt = it.icon ? guessIcon(it) : `${ICON.camera}<span>${esc(tr('takePhotoItem'))}</span>`;
   const linkedDocs = boxes.flatMap(owner => (owner.documents || []).filter(doc => doc.itemId === it.id).map(doc => ({doc, owner})));
   const input = (k, opts = {}) => `<label class="ad-field ${opts.cls || ''}"><span class="ad-lbl">${esc(opts.label || tr('f_' + k))}</span><input class="ad-val-in" data-f="${k}" value="${esc(opts.value !== undefined ? opts.value : (it[k] ?? ''))}" placeholder="${esc(opts.placeholder || tr('f_' + k))}" ${opts.attrs || ''}></label>`;
   let status = normalizeStatus(it.status), loanTo = it.loanTo || '';
@@ -2369,16 +2395,15 @@ function renderItem(){
     if (k === 'season') return `${input(k, {value: showSeason(it.season), attrs: 'list="seasons"'})}<div class="ad-chips ad-season">${seasonSuggestions(it).slice(0, 5).map(s => `<button class="ad-chip${it.season === s ? ' on' : ''}" data-season-value="${esc(s)}">${esc(showSeason(s))}</button>`).join('')}</div>`;
     if (k === 'serial') return input(k, {attrs: 'autocapitalize="characters"'});
     if (k === 'warranty') return input(k, {label: DETLABEL('warranty'), attrs: 'type="date"'}) + (it.warranty ? `<p class="ad-wnote${daysTo(it.warranty) <= 30 ? ' soon' : ''}">${esc(tr('warrantyLeft', daysTo(it.warranty)))}</p>` : '');
-    if (k === 'spot') return b.loose ? input(k) : '';
+    if (k === 'spot') return input(k, {value: pendingLocation ? pendingLocation.spot : it.spot});
     if (k === 'notes') return `<label class="ad-field ad-field-area"><span class="ad-lbl">${tr('f_notes')}</span><textarea class="ad-val-in" data-f="notes" placeholder="${esc(tr('f_notes'))}">${esc(it.notes || '')}</textarea></label>`;
     if (k === 'owner'){
-      const ownerField = status === 'Sold' || status === 'Throw away' ? '' :
-        status === 'Loaned out' ? `<input class="ad-val-in" data-f="loanTo" value="${esc(loanTo)}" placeholder="${esc(tr('loanTo'))}" list="people" autocapitalize="words">` :
-        status === 'Given away' ? `<input class="ad-val-in" data-f="givenTo" value="${esc(it.givenTo || '')}" placeholder="${esc(tr('givenAwayTo'))}" list="people" autocapitalize="words">` :
-        `<input class="ad-val-in" data-f="owners" value="${esc(itemOwner(it))}" placeholder="${esc(tr('belongsTo'))}" list="people" autocapitalize="words">`;
-      return `<div class="ad-group"><span class="ad-lbl">${tr('f_owner')}</span>
-        <div class="ad-pair">${ownerField}<select class="ad-val-in" data-f="status" aria-label="${esc(tr('status'))}">${statusOptions(status)}</select></div>
-        ${status === 'Loaned out' ? loanFields(it) : ''}</div>`;
+      const names = itemOwner(it);
+      return `<button type="button" class="ad-row ad-choice" data-act="whose"><span class="ad-lbl">${esc(tr('whoseLbl'))}</span><span class="ad-val${names ? ' set' : ''}">${esc(names || tr('belongsTo'))}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`;
+    }
+    if (k === 'status'){
+      const label = showStatus(status) || tr('add');
+      return `<button type="button" class="ad-row ad-choice" data-act="status"><span class="ad-lbl">${esc(tr('status'))}</span><span class="ad-val${status ? ' set' : ''}">${esc(label)}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>${status === 'Loaned out' ? loanFields(it) : ''}${status === 'Given away' ? `<label class="ad-field"><span class="ad-lbl">${esc(tr('givenAwayTo'))}</span><input class="ad-val-in" data-f="givenTo" value="${esc(it.givenTo || '')}" placeholder="${esc(tr('givenAwayTo'))}" list="people" autocapitalize="words"></label>` : ''}`;
     }
     return input(k);
   };
@@ -2387,9 +2412,16 @@ function renderItem(){
   const isOutNow = isOut(it);
   const detailList = DETAIL_ROWS.filter(k => !show(k)).map(k => `<button type="button" class="ad-row ad-detrow" data-addopt="${k}"><span class="ad-detic">${DETICON[k]}</span><span class="ad-lbl">${esc(DETLABEL(k))}</span><span class="ad-detval"><em>${esc(tr('addNamed', DETLABEL(k).toLowerCase()))}</em></span></button>`).join('');
   const remindOn = !!(it.remindMonths || it.remindAt);
-  const locPath = b.loose ? `${placeName(b.placeId)} · ${tr('notInBoxShort')}` : `${placeName(b.placeId)} · ${boxChain(b).map(x => x.code + (x.name ? ' ' + x.name : '')).join(' › ')}`;
+  const locPlaceId = pendingLocation ? pendingLocation.placeId : b.placeId;
+  const locParent = pendingLocation ? (pendingLocation.parentId ? findBox(pendingLocation.parentId) : null) : (b.loose ? null : b);
+  const locLoose = pendingLocation ? !pendingLocation.parentId : b.loose;
+  const locZone = pendingLocation ? pendingLocation.zone : it.zone;
+  const locSpot = pendingLocation ? pendingLocation.spot : it.spot;
+  const locPath = locLoose
+    ? [placeName(locPlaceId), tr('notInBoxShort'), locZone, locSpot].filter(Boolean).join(' · ')
+    : [placeName(locPlaceId), boxChain(locParent).map(x => x.code + (x.name ? ' ' + x.name : '')).join(' › '), locSpot].filter(Boolean).join(' · ');
   const outNow = isOut(it);
-  app.innerHTML = `<header class="ad-itemhead">
+  app.innerHTML = `<div class="ad-editor ad-page-add"><main class="ad-main"><header class="ad-itemhead">
       <span class="ad-headicon">${guessIcon(it)}</span>
       <span class="ad-head-title">${esc(it.name || (isNew ? tr('itemNewTitle') : ''))}</span>
     </header>
@@ -2399,7 +2431,7 @@ function renderItem(){
         ${photos.length
           ? `<div class="ad-photo-wrap"><button type="button" class="ad-photo-btn" data-viewph="${esc(photos[0].ref)}">${imgTag(photos[0].ref, '')}</button><button type="button" class="ad-cam" id="fPhoto" aria-label="${esc(tr('photoAdd'))}">${ICON.camera}</button></div>`
           : isNew
-            ? `<button type="button" class="ad-photo-wrap ad-photo-take" id="fPhoto" aria-label="${esc(tr('takePhotoItem'))}"><span class="ad-photo-art">${ICON.camera}<span>${esc(tr('takePhotoItem'))}</span></span></button>`
+          ? `<button type="button" class="ad-photo-wrap ad-photo-take" id="fPhoto" aria-label="${esc(it.icon ? tr('photoAdd') : tr('takePhotoItem'))}"><span class="ad-photo-art">${it.icon ? `<span class="boxicon">${newPhotoArt}</span>` : newPhotoArt}</span></button>`
             : `<button type="button" class="ad-photo-wrap ad-photo-take" id="fPhoto" aria-label="${esc(tr('photoAdd'))}"><span class="ad-photo-art">${guessIcon(it)}</span></button>`}
         <div class="ad-right">
           <label class="ad-titlerow"><span class="vh">${esc(tr('whatIsIt'))}</span><textarea class="ad-title" id="fName" rows="1" placeholder="${esc(tr('whatIsIt'))}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" required>${esc(it.name)}</textarea></label>
@@ -2419,8 +2451,8 @@ function renderItem(){
     ${entityInfo(it, b)}
     <div class="ad-locrow"><span class="ad-gps" aria-hidden="true">${ICON.pin}</span><span class="ad-loc-text">${esc(locPath)}</span><button type="button" class="ad-chg" data-act="moveitem2">${tr('boxWhereChange')}</button></div>
     <section class="ad-detgroup">
-      <button type="button" class="ad-dethead" data-act="togdetails" aria-expanded="${itemDetailsOpen ? 'true' : 'false'}"><span>${esc(tr('boxDetails'))}</span><span class="lgh-fold${itemDetailsOpen ? '' : ' shut'}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>
-      <section class="ad-rows ad-visible">${fieldRows}${itemDetailsOpen ? detailList : ''}</section>
+      <div class="ad-dethead ad-dethead-static"><span>${esc(tr('boxDetails'))}</span></div>
+      <section class="ad-rows">${fieldRows}${detailList ? `<button type="button" class="ad-row ad-more" data-act="togdetails" aria-expanded="${itemDetailsOpen ? 'true' : 'false'}"><span class="ad-lbl">${esc(tr('moreDetails'))}</span>${CHEV}</button>` : ''}${itemDetailsOpen ? detailList : ''}</section>
     </section>
     <div class="ad-label">${esc(tr('remindUnused'))}</div>
     <section class="ad-rows">
@@ -2440,6 +2472,7 @@ function renderItem(){
     ${adSlot('card')}
     <p class="ad-proof">${[it.addedAt ? tr('registered', fmtStamp(it.addedAt), it.addedBy) : '', (it.storedOn || it.addedAt) ? tr('storedSince', it.storedOn || fmtDate(it.addedAt)) : '', it.updatedAt ? tr('changed', fmtStamp(it.updatedAt)) : ''].filter(Boolean).map(esc).join(' ')}</p>
     ${isNew ? '' : `<button type="button" class="btn danger block" data-act="delitem">${tr('delItem')}</button>`}
+    </main>
     <div class="ad-foot ad-savebar">
       ${isNew ? `<div class="ad-foot-row"><button type="button" class="btn quiet ad-minor" data-act="saveandbox">${tr('addItemBox')}</button><button type="button" class="btn quiet ad-minor" data-act="saveagain">${tr('addItemAnother')}</button></div>` : ''}
       <button type="button" class="btn primary block" data-act="done">${isNew ? tr('addItem') : tr('save')}</button>
@@ -2448,7 +2481,7 @@ function renderItem(){
     <datalist id="people">${ownerSuggestions(b.placeId, it).map(p => `<option value="${esc(p === 'Shared' ? tr('shared') : p)}">`).join('')}</datalist>
     <datalist id="colours">${COLORS.map(c => `<option value="${esc(showColor(c))}">`).join('')}</datalist>
     <datalist id="seasons">${seasonSuggestions(it).map(c => `<option value="${esc(showSeason(c))}">`).join('')}</datalist>
-    <datalist id="brands">${recentValues('brand').map(c => `<option value="${esc(c)}">`).join('')}</datalist>`;
+    <datalist id="brands">${recentValues('brand').map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>`;
   const detEl = app.querySelector('.ad-details'); if (detEl) detEl.addEventListener('toggle', () => { itemDetailsOpen = detEl.open; });
   const switchBox = app.querySelector('[data-switch-box]');
   if (switchBox) switchBox.addEventListener('click', async () => {
@@ -2487,6 +2520,7 @@ function renderItem(){
     if (k === 'status' && v !== 'Loaned out') delete x.loanDue;
     if (k === 'status' && v !== 'Given away') delete x.givenTo;
     if (v === '' || v == null) delete x[k]; else x[k] = v;
+    if (k === 'spot' && itemLocationDraft && itemLocationDraft.itemId === x.id) itemLocationDraft.spot = String(x.spot || '').trim();
   }, false);
   const RERENDER = ['remindMonths', 'remindAt', 'lastUsed', 'status', 'warranty', 'loanSince', 'loanDue', 'category'];
   flushItem = () => {
@@ -2536,7 +2570,7 @@ function renderItem(){
     item.photos = (item.photos || []).concat(added); item.updatedAt = new Date().toISOString(); putBox(nb, true);
     if (view.name === 'item' && view.boxId === b.id && view.itemId === target.itemId) render();
   };
-  $('#fPhoto').onclick = () => pickPhotos(addPhotos);
+  $('#fPhoto').onclick = () => pickPhotos(addPhotos, {onIcon: iconSheet});
   $('#fFile').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try {
@@ -3056,7 +3090,7 @@ function groupHeader(b){
   const items = b.items || [], n = items.length, nOut = items.filter(isOut).length;
   const chain = b.loose ? [] : boxChain(b);
   const inside = [...childBoxes(b.id).map(c => c.name || c.code), ...items.map(i => i.name)].filter(Boolean).join(', ');
-  const icon = b.loose ? `<span class="lgh-ico loose">${DEFAULT_ITEM_ICON}</span>` : `<span class="lgh-ico">${boxArt(boxNum(b))}</span>`;
+  const icon = b.loose ? `<span class="lgh-ico loose">${DEFAULT_ITEM_ICON}</span>` : `<span class="lgh-ico">${boxGlyph(b)}</span>`;
   return `<div class="lgroup-swipe-wrap" data-sw-box="${b.loose ? '' : esc(b.id)}"><div class="lgroup-swipe-bg"><span class="swl">${b.out ? ICON.putback + ' ' + tr('putBackBox') : ICON.takeout + ' ' + tr('takeOutBox')}</span><span class="swr">${tr('del')} 🗑</span></div><div class="lgroup-h${b.loose ? ' loose' : ''}${b.out ? ' out' : ''}" data-gid="${esc(b.id)}"><button class="lgh-main" data-open="${esc(b.id)}">
       ${icon}<span class="lgh-text"><span class="lgh-name">${b.loose ? tr('notInBox') : esc((chain.length ? chain.map(boxNum).join(' › ') + ' › ' : '') + (b.name || boxLabel(b)))}</span><span class="lgh-in">${esc(inside || tr('boxEmpty'))}</span></span>
       <span class="lgh-count">${b.out ? `${ICON.takeout} ` : ''}${n}${nOut ? ` · ${ICON.takeout}${nOut}` : ''}</span></button>
@@ -3310,26 +3344,64 @@ function adSlot(kind){
     <button class="btn quiet small" data-sub="premium">${tr('readMore')}</button></div></aside>`;
 }
 
-function iconSheet(){
-  const [it] = curItem(); if (!it) return;
-  if (flushItem) flushItem();
+function iconPicker({current = '', auto, onPick}){
   const all = [...new Set(ICONS.map(x => x[0]))];
-  const auto = matchIcon(it.name) || matchIcon(it.category) || DEFAULT_ITEM_ICON;
   openSheet(`<h3>${tr('pickIcon')}</h3><p class="hint">${tr('pickIconHint')}</p>
-    <button class="btn ${it.icon ? 'quiet' : 'primary'} block" data-ic="">${auto} ${tr('autoIcon')}</button>
-    <div class="iconpick big">${all.map(e => `<button class="${it.icon === e ? 'on' : ''}" data-ic="${e}">${e}</button>`).join('')}</div>
-    <label class="fl custom-icon-field"><input id="customIcon" type="text" maxlength="32" value="${esc(singleIcon(it.icon))}" placeholder="✨" autocomplete="off"><span>${esc(tr('customIcon'))}</span></label>
+    <button class="btn ${current ? 'quiet' : 'primary'} block" data-ic="">${auto} ${tr('autoIcon')}</button>
+    <div class="iconpick big">${all.map(e => `<button class="${current === e ? 'on' : ''}" data-ic="${e}">${e}</button>`).join('')}</div>
+    <label class="fl custom-icon-field"><input id="customIcon" type="text" maxlength="32" value="${esc(singleIcon(current))}" placeholder="✨" autocomplete="off"><span>${esc(tr('customIcon'))}</span></label>
     <p class="hint">${esc(tr('customIconHint'))}</p>
     <div class="sheet-foot"><button class="btn" id="icX">${tr('close')}</button><button class="btn primary" id="icSave">${tr('save')}</button></div>`);
-  sheet.querySelectorAll('[data-ic]').forEach(btn => btn.onclick = () => { const v = btn.dataset.ic; saveItem(x => { if (v) x.icon = v; else delete x.icon; }, true); closeSheet(); });
+  sheet.querySelectorAll('[data-ic]').forEach(btn => btn.onclick = () => { onPick(btn.dataset.ic || ''); closeSheet(); });
   $('#icSave').onclick = () => {
     const raw = $('#customIcon').value.trim(), value = singleIcon(raw);
     if (raw && !value) return toast(tr('iconOneOnly'));
-    saveItem(x => { if (value) x.icon = value; else delete x.icon; }, true);
-    closeSheet();
+    onPick(value || ''); closeSheet();
   };
   $('#icX').onclick = closeSheet;
 }
+function iconSheet(){
+  const [it] = curItem(); if (!it) return;
+  if (flushItem) flushItem();
+  const auto = matchIcon(it.name) || matchIcon(it.category) || DEFAULT_ITEM_ICON;
+  iconPicker({current: it.icon || '', auto, onPick: v => saveItem(x => { if (v) x.icon = v; else delete x.icon; }, true)});
+}
+function statusSheet(current, onPick){
+  const cur = normalizeStatus(current) || '';
+  openSheet(`<h3>${tr('status')}</h3>
+    <div class="ad-options">
+      <button type="button" class="ad-option${cur ? '' : ' on'}" data-st=""><span>${tr('status')}…</span></button>
+      ${Object.keys(STATUS_KEYS).map(s => `<button type="button" class="ad-option${cur === s ? ' on' : ''}" data-st="${esc(s)}"><span>${tr(STATUS_KEYS[s])}</span></button>`).join('')}
+      <button type="button" class="ad-option${cur && !STATUS_KEYS[cur] ? ' on' : ''}" data-st="__custom__"><span>${tr('st_custom')}</span></button>
+    </div>
+    <div class="sheet-foot"><button class="btn quiet" id="stX">${tr('cancel')}</button></div>`);
+  sheet.querySelectorAll('[data-st]').forEach(btn => btn.onclick = () => {
+    const v = btn.dataset.st;
+    if (v === '__custom__') return askText(tr('st_custom'), {placeholder: tr('customStatus'), ok: tr('add'), value: cur && !STATUS_KEYS[cur] ? cur : ''}).then(t => { const x = (t || '').trim(); if (x) onPick(x); });
+    closeSheet(); onPick(v);
+  });
+  $('#stX').onclick = closeSheet;
+}
+function whoseSheet({current = [], suggestions = [], onPick}){
+  const picked = new Set(current);
+  const all = [...new Set([...current, ...suggestions.filter(n => n !== 'Shared'), 'Shared'])];
+  const label = n => n === 'Shared' ? tr('shared') : n;
+  const draw = () => { $('#whList').innerHTML = all.map(n => `<button type="button" class="ad-option${picked.has(n) ? ' on' : ''}" data-wh="${esc(n)}" aria-pressed="${picked.has(n)}"><span>${esc(label(n))}</span></button>`).join(''); };
+  openSheet(`<h3>${tr('whoseLbl')}</h3>
+    <div class="ad-options" id="whList"></div>
+    <button type="button" class="btn quiet block" id="whAdd">+ ${esc(tr('addName'))}</button>
+    <div class="sheet-foot"><button class="btn quiet" id="whX">${tr('cancel')}</button><button class="btn primary" id="whDone">${tr('done')}</button></div>`);
+  draw();
+  $('#whList').onclick = e => { const o = e.target.closest('[data-wh]'); if (!o) return; const n = o.dataset.wh; if (picked.has(n)) picked.delete(n); else picked.add(n); draw(); };
+  $('#whAdd').onclick = () => askText(tr('addName'), {placeholder: tr('namePh'), ok: tr('add')}).then(v => {
+    const name = (v || '').trim(); if (!name) return;
+    const kept = addPerson(cap(name));
+    whoseSheet({current: [...picked, kept], suggestions: [...all, kept], onPick});
+  });
+  $('#whDone').onclick = () => { const names = [...picked]; closeSheet(); onPick(names); };
+  $('#whX').onclick = closeSheet;
+}
+
 
 /* ---------- out: single items, whole boxes, whole collections; with a history so patterns can be learned ---------- */
 function markOut(x, out, until){
@@ -3478,10 +3550,53 @@ function ensureInbox(){
 }
 function moveItemSheet(boxId, itemId){
   const b = findBox(boxId), it = b && (b.items || []).find(i => i.id === itemId); if (!it) return;
-  openSheet(`<h3>${esc(tr('moveX', it.name || tr('unnamed')))}</h3><label class="field"><span>${tr('to')}</span><select id="mvTo">${moveTargetsHTML(b)}</select></label>
-    <div class="sheet-foot"><button class="btn quiet" id="mvX">${tr('cancel')}</button><button class="btn primary" id="mvGo">${tr('move')}</button></div>`);
-  $('#mvX').onclick = closeSheet;
-  $('#mvGo').onclick = () => { moveItemTo(boxId, itemId, $('#mvTo').value); closeSheet(); render(); };
+  const pending = itemLocationDraft && itemLocationDraft.itemId === itemId ? itemLocationDraft : null;
+  const initialPlace = pending ? pending.placeId : b.placeId;
+  const initialParent = pending ? pending.parentId : b.loose ? '' : b.id;
+  let zoneValue = pending ? pending.zone : (it.zone || '');
+  let spotValue = pending ? pending.spot : (it.spot || '');
+  const placesHtml = places.map(p => `<option value="${esc(p.id)}" ${p.id === initialPlace ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  const parentOptions = (pid, selected) => `<option value="" ${selected ? '' : 'selected'}>${esc(tr('notInBoxShort'))}</option>${boxesIn(pid).sort(byCode).map(x => `<option value="${esc(x.id)}" ${x.id === selected ? 'selected' : ''}>${esc(boxChain(x).map(y => y.code + (y.name ? ' ' + y.name : '')).join(' › '))}</option>`).join('')}`;
+  openSheet(`<h3>${esc(tr('whereIs'))}: ${esc(it.name || tr('unnamed'))}</h3>
+    <label class="field"><span>${tr('storagePlace')}</span><select class="input" id="itLocPlace">${placesHtml}</select></label>
+    <label class="field"><span>${tr('inside')}</span><select class="input" id="itLocParent">${parentOptions(initialPlace, initialParent)}</select></label>
+    <label class="field"><span id="itLocDetailLabel"></span><input class="input" id="itLocDetail" value="" list="itLocZones"><datalist id="itLocZones">${zonesOf(initialPlace).filter(Boolean).map(z => `<option value="${esc(z)}">`).join('')}</datalist></label>
+    <div class="sheet-foot"><button class="btn quiet" id="itLocCancel">${tr('cancel')}</button><button class="btn primary" id="itLocDone">${tr('done')}</button></div>`);
+  const detail = $('#itLocDetail');
+  const updateDetail = () => {
+    const inBox = !!$('#itLocParent').value;
+    $('#itLocDetailLabel').textContent = inBox ? tr('f_spot') : tr('zone');
+    detail.value = inBox ? spotValue : zoneValue;
+    detail.placeholder = inBox ? tr('f_spot') : tr('zoneHint');
+    if (inBox) detail.removeAttribute('list'); else detail.setAttribute('list', 'itLocZones');
+  };
+  detail.oninput = () => {
+    if ($('#itLocParent').value) spotValue = detail.value;
+    else zoneValue = detail.value;
+  };
+  $('#itLocPlace').onchange = e => {
+    const pid = e.target.value, selected = $('#itLocParent').value;
+    const validParent = boxesIn(pid).some(x => x.id === selected) ? selected : '';
+    $('#itLocParent').innerHTML = parentOptions(pid, validParent);
+    $('#itLocZones').innerHTML = zonesOf(pid).filter(Boolean).map(z => `<option value="${esc(z)}">`).join('');
+    updateDetail();
+  };
+  $('#itLocParent').onchange = updateDetail;
+  updateDetail();
+  $('#itLocCancel').onclick = closeSheet;
+  $('#itLocDone').onclick = () => {
+    const pid = $('#itLocPlace').value, parentId = $('#itLocParent').value || null;
+    if (parentId) spotValue = detail.value; else zoneValue = detail.value;
+    if (itemDraft === itemId){
+      itemLocationDraft = {itemId, placeId: pid, parentId, zone: zoneValue.trim(), spot: spotValue.trim()};
+      closeSheet(); render(); return;
+    }
+    if (flushItem){ flushItem(); flushItem = null; }
+    const dest = moveItemTo(boxId, itemId, parentId || `loose:${pid}`);
+    if (!dest){ toast(tr('itemMoveFailed')); closeSheet(); return; }
+    if (!saveItemLocation(itemId, dest, zoneValue.trim(), spotValue.trim())){ toast(tr('itemMoveFailed')); closeSheet(); return; }
+    closeSheet(); render();
+  };
 }
 async function deleteItem(boxId, itemId){
   const b = findBox(boxId), it = b && (b.items || []).find(i => i.id === itemId); if (!it) return;
@@ -3746,7 +3861,7 @@ app.addEventListener('click', e => {
   if (d.sub) return navigate({name: 'profile', sub: d.sub});
   if (d.m) return settingsAction(d.m);
   if (d.viewph){ const [it] = curItem(); const refs = view.name === 'item' && it ? (it.photos || []).map(p => p.ref) : []; return openViewer(d.viewph, refs); }
-  if (d.cancelOpt){ if (flushItem) flushItem(); shownOpt.delete(d.cancelOpt); saveItem(x => { delete x[d.cancelOpt]; }, true); return; }
+  if (d.cancelOpt){ if (flushItem) flushItem(); shownOpt.delete(d.cancelOpt); saveItem(x => { delete x[d.cancelOpt]; if (d.cancelOpt === 'owner') delete x.owners; }, true); return; }
   if (d.seasonValue){ if (flushItem) flushItem(); saveItem(x => { x.season = d.seasonValue; }, true); return; }
   if (d.addopt){ if (flushItem) flushItem(); shownOpt.add(d.addopt); render(); setTimeout(() => { const el = app.querySelector(`[data-f="${d.addopt}"]`); if (el) el.focus(); }, 50); return; }
   if (d.rmph !== undefined){ const [it] = curItem(); const p = it.photos[+d.rmph]; askConfirm(tr('rmPhotoQ'), tr('remove')).then(y => { if (!y) return; saveItem(x => { x.photos = x.photos.filter(q => q.ref !== p.ref); }, true); dropEditedAttachment(p.ref); }); return; }
@@ -3792,7 +3907,7 @@ app.addEventListener('click', e => {
     case 'collout': { const c = collectionsAll().find(x => x.tag === view.tag); if (c) setOutMany(c.list, true, null, '#' + tagLabel(c.tag)); break; }
     case 'collback': { const c = collectionsAll().find(x => x.tag === view.tag); if (c) setOutMany(c.list, false, null, '#' + tagLabel(c.tag)); break; }
     case 'clearrq': recentQ = []; metaPut('recentQ', recentQ).catch(() => {}); render(); break;
-    case 'pickicon': iconSheet(); break;
+    case 'pickicon': if ($('#fPhoto')) $('#fPhoto').click(); else iconSheet(); break;
     case 'install': installApp(); break;
     case 'seladdtomove': selAddToMove(); break;
     case 'movestart': case 'movenew': case 'moveadd': case 'movelabels': case 'moverooms': case 'moveend': moveAction(d.act); break;
@@ -3803,6 +3918,8 @@ app.addEventListener('click', e => {
     case 'ics': { if (flushItem) flushItem(); const [it3, b3] = curItem(); if (it3) calendarFile(it3, b3); break; }
     case 'attachsheet': attachSheet(); break;
     case 'togdetails': itemDetailsOpen = !itemDetailsOpen; render(); break;
+    case 'whose': { const [it, bx] = curItem(); if (!it) break; if (flushItem) flushItem(); whoseSheet({current: ownerNames(it), suggestions: ownerSuggestions(bx.placeId, it), onPick: names => saveItem(x => setItemOwners(x, names), true)}); break; }
+    case 'status': { const [it] = curItem(); if (!it) break; if (flushItem) flushItem(); statusSheet(it.status, v => saveItem(x => { if (v) x.status = v; else delete x.status; }, true)); break; }
     case 'lasttoday': saveItem(x => { x.lastUsed = todayStr(); }, true); break;
     case 'remindtoggle': saveItem(x => { if (x.remindMonths || x.remindAt){ x.remindMonths = 0; delete x.remindAt; } else { x.remindMonths = 3; } }, true); break;
     case 'moveitem2': if (flushItem) flushItem(); moveItemSheet(view.boxId, view.itemId); break;
@@ -3851,14 +3968,15 @@ function openSheet(html, onClose){
 function closeSheet(){ if (sheet.open) sheet.close(); }
 
 /* Camera or library: Android's photo picker has no camera option, so the app asks first. */
-function pickPhotos(onFiles, {multiple = true} = {}){
+function pickPhotos(onFiles, {multiple = true, onIcon = null} = {}){
   openSheet(`<h3>${tr('photoAdd')}</h3>
     <div class="choice col">
       <label class="btn big addopt wide"><span class="aoi">${ICON.camera}</span><span class="aot"><span>${tr('photoTake')}</span></span><input type="file" accept="image/*" capture="environment" hidden data-pick></label>
-      <label class="btn big addopt wide"><span class="aoi">${ICON.photos}</span><span class="aot"><span>${tr('photoLibrary')}</span></span><input type="file" accept="image/*" ${multiple ? 'multiple' : ''} hidden data-pick></label>
+      <label class="btn big addopt wide"><span class="aoi">${ICON.photos}</span><span class="aot"><span>${tr('photoLibrary')}</span></span><input type="file" accept="image/*" ${multiple ? 'multiple' : ''} hidden data-pick></label>${onIcon ? `<button type="button" class="btn big addopt wide" id="pkIcon"><span class="aoi">${DEFAULT_ITEM_ICON}</span><span class="aot"><span>${tr('chooseIcon')}</span></span></button>` : ''}
     </div>
     <div class="sheet-foot"><button class="btn quiet" id="pkX">${tr('cancel')}</button></div>`);
   $('#pkX').onclick = closeSheet;
+  if (onIcon) $('#pkIcon').onclick = () => onIcon();
   sheet.querySelectorAll('[data-pick]').forEach(inp => inp.addEventListener('change', e => {
     const files = [...e.target.files]; e.target.value = ''; closeSheet();
     if (files.length) onFiles(files);
@@ -3867,14 +3985,15 @@ function pickPhotos(onFiles, {multiple = true} = {}){
 sheet.addEventListener('close', () => { if (sheet.open) return; const f = onSheetClose; onSheetClose = null; if (f) f(); });
 sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
 
-function photoState(initial, multiple, boxCode = ''){
+function photoState(initial, multiple, boxCode = '', icon = ''){
   let accepting = true;
   let fallbackCode = boxCode;
+  let curIcon = icon;
   const st = {photos: clone(initial), added: [], removed: [], busy: false};
   const draw = () => {
     const w = $('#phwrap');
     const photo = st.photos[0];
-    w.innerHTML = `<button class="ad-photo-pick" type="button" data-photo-pick aria-label="${esc(tr('photoAdd'))}">${photo ? imgTag(photo.ref, '') : boxArt(fallbackCode)}<span class="ad-camera">${ICON.camera}</span></button>
+    w.innerHTML = `<button class="ad-photo-pick" type="button" data-photo-pick aria-label="${esc(tr('photoAdd'))}">${photo ? imgTag(photo.ref, '') : curIcon ? `<span class="boxicon">${esc(curIcon)}</span>` : boxArt(fallbackCode)}<span class="ad-camera">${ICON.camera}</span></button>
       ${photo ? `<button class="ad-photo-remove" type="button" data-rm="0" aria-label="${esc(tr('rmPhoto'))}">×</button>` : ''}`;
     hydrate(w);
   };
@@ -3928,6 +4047,7 @@ function photoState(initial, multiple, boxCode = ''){
   st.commit = () => { accepting = false; st.removed.forEach(dropPhoto); st.added = []; st.removed = []; };
   st.discard = () => { accepting = false; st.added.forEach(dropPhoto); st.added = []; };
   st.updateCode = code => { fallbackCode = code; if (!st.photos.length) draw(); };
+  st.setIcon = v => { curIcon = v || ''; draw(); };
   return st;
 }
 
@@ -3943,13 +4063,15 @@ function boxSheet(id, presetPid, presetParent, presetZone, presetShelf){
   if (!existing && presetZone) b.location = presetZone;
   if (!existing && presetShelf) b.shelf = presetShelf;
   const bt = b.boxType || 'moving', bd = b.boxDims || RK_TYPES.moving;
-  const ps = photoState(b.photo ? [b.photo] : [], false, b.code);
+  const ps = photoState(b.photo ? [b.photo] : [], false, b.code, b.icon || '');
   const banned = existing ? new Set([existing.id, ...descendants(existing.id).map(x => x.id)]) : new Set();
   const parentOpts = pid => `<option value="">${esc(tr('topLevel', placeName(pid)))}</option>` + boxesIn(pid).filter(x => !banned.has(x.id)).sort(byCode).map(x => `<option value="${esc(x.id)}" ${x.id === b.parentId ? 'selected' : ''}>${esc(x.code)} ${esc(x.name)}</option>`).join('');
   const tags = [...(b.tags || [])];
   let draftOut = !!b.out, draftFav = !!b.fav;
   let saved = false;
   let typeSet = !!b.boxTypeSet;
+  const boxWhoseSet = ownerNames(b).length > 0;
+  const whoseRow = `<button type="button" class="ad-row ad-choice" id="bxWhose"><span class="ad-lbl">${esc(tr('whoseLbl'))}</span><span class="ad-val${boxWhoseSet ? ' set' : ''}" id="bxWhoseLabel">${esc(showOwner(ownerNames(b)) || tr('belongsTo'))}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`;
   const boxHtml = `<div class="ad-editor${existing ? '' : ' ad-page-add'}">
     <main class="ad-main">
       <header class="ad-itemhead"><span class="ad-headicon">${ICON.box}</span><span class="ad-head-title">${esc(tr('addBox'))}</span></header>
@@ -3981,10 +4103,12 @@ function boxSheet(id, presetPid, presetParent, presetZone, presetShelf){
           </button>
           <input id="bStatus" type="hidden" value="${esc(b.status || '')}">
           <label class="ad-field ad-field-area ad-field-notes"><span class="ad-lbl">${esc(tr('notes'))}</span><textarea class="ad-val-in" id="bNotes" rows="1" placeholder="${esc(tr('f_notes'))}" aria-label="${esc(tr('notes'))}">${esc(b.notes)}</textarea></label>
+${boxWhoseSet ? whoseRow : ''}${boxWhoseSet ? '' : `<button type="button" class="ad-row ad-more" id="bxMore" aria-expanded="false"><span class="ad-lbl">${esc(tr('moreDetails'))}</span><svg class="ad-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div id="bxWhoseWrap" hidden>${whoseRow}</div>`}
         </section>
       </section>
       <div class="ad-label">${tr('tags')}</div>
       <div class="ad-tags" id="bxTags"></div>
+      <p class="ad-proof">${[b.createdAt ? tr('registered', fmtStamp(b.createdAt), b.addedBy || (!existing ? me : '')) : '', (b.storedOn || b.createdAt) ? tr('storedSince', b.storedOn || fmtDate(b.createdAt)) : '', b.updatedAt ? tr('changed', fmtStamp(b.updatedAt)) : ''].filter(Boolean).map(esc).join(' ')}</p>
     </main>
     <footer class="ad-foot${existing ? '' : ' ad-savebar'}">
       <div class="ad-foot-row${existing ? ' editing' : ''}">
@@ -4012,22 +4136,6 @@ function boxSheet(id, presetPid, presetParent, presetZone, presetShelf){
         <button class="btn primary" type="button" id="bSizeDone">${tr('done')}</button>
       </section>
     </div>
-    <div class="ad-choose" id="bxStatusChooser" hidden>
-      <section class="ad-choose-sheet">
-        <span class="ad-grab" aria-hidden="true"></span>
-        <h3>${tr('status')}</h3>
-        <div class="ad-options">
-          <button type="button" class="ad-option${b.status ? '' : ' on'}" data-bx-status="" aria-pressed="${!b.status}"><span>${tr('status')}…</span></button>
-          ${Object.keys(STATUS_KEYS).map(s => `<button type="button" class="ad-option${b.status === s ? ' on' : ''}" data-bx-status="${esc(s)}" aria-pressed="${b.status === s}"><span>${tr(STATUS_KEYS[s])}</span></button>`).join('')}
-          <button type="button" class="ad-option${b.status && !STATUS_KEYS[b.status] ? ' on' : ''}" data-bx-status="__custom__" aria-pressed="${!!b.status && !STATUS_KEYS[b.status]}"><span>${tr('st_custom')}</span></button>
-        </div>
-        <div class="ad-custom-status" id="bxCustomStatusEntry" hidden>
-          <input class="ad-in" id="bxCustomStatus" value="${esc(b.status && !STATUS_KEYS[b.status] ? b.status : '')}" placeholder="${esc(tr('customStatus'))}">
-          <button class="btn primary" type="button" id="bCustomStatusSave">${tr('save')}</button>
-        </div>
-        <button class="btn quiet" type="button" id="bStatusDone">${tr('done')}</button>
-      </section>
-    </div>
     <select id="bType" hidden>${['moving', 'banana', 'small', 'custom'].map(k => `<option value="${k}" ${bt === k ? 'selected' : ''}>${tr('rk_bt_' + k)}</option>`).join('')}</select>
     <div class="ad-choose" id="bxPhotoChooser" hidden>
       <div class="ad-choose-sheet">
@@ -4036,8 +4144,9 @@ function boxSheet(id, presetPid, presetParent, presetZone, presetShelf){
         <div class="choice col">
           <label class="btn big addopt wide"><span class="aoi">${ICON.camera}</span><span class="aot"><span>${tr('photoTake')}</span></span><input type="file" accept="image/*" capture="environment" hidden data-bx-pick></label>
           <label class="btn big addopt wide"><span class="aoi">${ICON.photos}</span><span class="aot"><span>${tr('photoLibrary')}</span></span><input type="file" accept="image/*" hidden data-bx-pick></label>
+          <button class="btn big addopt wide" type="button" data-bx-icon><span class="aoi">${DEFAULT_ITEM_ICON}</span><span class="aot"><span>${tr('chooseIcon')}</span></span></button>
         </div>
-        <button class="btn quiet" type="button" data-photo-close>${tr('cancel')}</button>
+        <div class="sheet-foot"><button class="btn quiet" type="button" data-photo-close>${tr('cancel')}</button></div>
       </div>
     </div>
   </div>`;
@@ -4062,30 +4171,16 @@ function boxSheet(id, presetPid, presetParent, presetZone, presetShelf){
   const setBoxStatus = status => {
     $('#bStatus').value = status;
     $('#bStatusLabel').textContent = showStatus(status) || tr('add');
-    document.querySelectorAll('#bxStatusChooser [data-bx-status]').forEach(button => {
-      const selected = STATUS_KEYS[status] ? button.dataset.bxStatus === status
-        : status ? button.dataset.bxStatus === '__custom__' : button.dataset.bxStatus === '';
-      button.classList.toggle('on', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
   };
   const renderTags = () => {
-    $('#bxTags').innerHTML = `${tags.map((tag, i) => `<span class="ad-tag">${esc(tag)}<button type="button" data-bx-tag-remove="${i}" aria-label="${esc(tr('remove'))} ${esc(tag)}">×</button></span>`).join('')}<button class="ad-tag add" id="bxTagOpen" type="button">+ ${tr('newTag')}</button><div class="ad-tag-entry" id="bxTagEntry" hidden><input id="bxTagInput" placeholder="${esc(tr('tagHint'))}"><button class="btn primary small" id="bxTagSave" type="button">${tr('add')}</button></div>`;
+    $('#bxTags').innerHTML = `${tags.map((tag, i) => `<span class="ad-tag">${esc(tag)}<button type="button" class="ad-tag-x" data-bx-tag-remove="${i}" aria-label="${esc(tr('remove'))}">×</button></span>`).join('')}<button type="button" class="ad-tag add" id="bxTagOpen" aria-label="${esc(tr('newTag'))}">+ ${esc(tr('newTag'))}</button>`;
   };
   renderTags();
   $('#bxTags').addEventListener('click', e => {
     const remove = e.target.closest('[data-bx-tag-remove]');
     if (remove){ tags.splice(+remove.dataset.bxTagRemove, 1); renderTags(); return; }
-    if (e.target.closest('#bxTagOpen')){ $('#bxTagEntry').hidden = false; $('#bxTagInput').focus(); return; }
-    if (e.target.closest('#bxTagSave')) addTag();
+    if (e.target.closest('#bxTagOpen')) askText(tr('newTag'), {placeholder: tr('tagHint'), ok: tr('add')}).then(tg => { const tag = (tg || '').trim().toLowerCase(); if (tag && !tags.includes(tag)){ tags.push(tag); renderTags(); } });
   });
-  $('#bxTags').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'bxTagInput'){ e.preventDefault(); addTag(); } });
-  function addTag(){
-    const input = $('#bxTagInput'), tag = input.value.trim().toLowerCase();
-    if (!tag) return;
-    if (!tags.includes(tag)) tags.push(tag);
-    renderTags();
-  }
   updateWhere();
   $('#bCancel').onclick = () => goBack();
   $('#bxChangeIcon').onclick = () => { $('#bxPhotoChooser').hidden = false; };
@@ -4107,26 +4202,14 @@ function boxSheet(id, presetPid, presetParent, presetZone, presetShelf){
     else if (e.target === $('#bxSizeChooser')) $('#bSizeDone').click();
   };
   $('#bSizeDone').onclick = () => { $('#bxSizeChooser').hidden = true; };
-  $('#bStatusOpen').onclick = () => { $('#bxStatusChooser').hidden = false; };
-  $('#bxStatusChooser').onclick = e => {
-    const option = e.target.closest('[data-bx-status]');
-    if (option) {
-      if (option.dataset.bxStatus === '__custom__') {
-        $('#bxCustomStatusEntry').hidden = false;
-        $('#bxCustomStatus').focus();
-      } else {
-        setBoxStatus(option.dataset.bxStatus);
-        $('#bStatusDone').click();
-      }
-    } else if (e.target === $('#bxStatusChooser')) $('#bStatusDone').click();
-  };
-  $('#bCustomStatusSave').onclick = () => {
-    const status = $('#bxCustomStatus').value.trim();
-    if (!status) return toast(tr('statusFirst'));
-    setBoxStatus(status);
-    $('#bStatusDone').click();
-  };
-  $('#bStatusDone').onclick = () => { $('#bxStatusChooser').hidden = true; };
+  $('#bStatusOpen').onclick = () => statusSheet(b.status, v => setBoxStatus(v));
+  $('#bxWhose').onclick = () => whoseSheet({current: ownerNames(b), suggestions: ownerSuggestions(b.placeId, {}), onPick: names => { setItemOwners(b, names); $('#bxWhoseLabel').textContent = showOwner(ownerNames(b)) || tr('belongsTo'); $('#bxWhoseLabel').classList.toggle('set', ownerNames(b).length > 0); }});
+  if ($('#bxMore')) $('#bxMore').onclick = () => { const wrap = $('#bxWhoseWrap'), open = wrap.hidden; wrap.hidden = !open; $('#bxMore').setAttribute('aria-expanded', String(open)); };
+  $('#bxPhotoChooser').addEventListener('click', e => {
+    if (!e.target.closest('[data-bx-icon]')) return;
+    $('#bxPhotoChooser').hidden = true;
+    iconPicker({current: b.icon || '', auto: boxArt(boxNum(b)), onPick: v => { if (v) b.icon = v; else delete b.icon; ps.setIcon(b.icon || ''); }});
+  });
   if ($('#bxAddItem')) $('#bxAddItem').onclick = () => {
     const target = $('#bParent').value || ensureLoose($('#bPlace').value).id;
     closeSheet();
@@ -4169,6 +4252,7 @@ function boxSheet(id, presetPid, presetParent, presetZone, presetShelf){
     b.location = $('#bLoc').value.trim(); b.notes = $('#bNotes').value.trim(); b.placeId = newPlace; b.parentId = parent;
     b.status = $('#bStatus').value.trim();
     if (!b.status) delete b.status;
+    if (!existing) b.addedBy = me || '';
     b.tags = tags;
     b.fav = draftFav;
     if (draftOut !== !!(existing && existing.out)) markOut(b, draftOut);
@@ -4555,7 +4639,7 @@ function whereShort(b){
 }
 function whereLong(it, b){
   if (b.loose) return [placeName(b.placeId), t('notInBox'), it.spot].filter(Boolean).join(', ');
-  return [boxSpoken(b), b.name].join(', ') + (places.length > 1 ? ` ${t('in')} ${placeName(b.placeId)}` : '') + (b.location ? ', ' + b.location : '');
+  return [boxSpoken(b), b.name, it.spot].filter(Boolean).join(', ') + (places.length > 1 ? ` ${t('in')} ${placeName(b.placeId)}` : '') + (b.location ? ', ' + b.location : '');
 }
 function askPlace(run){
   pending = {type: 'place', run};
@@ -4683,7 +4767,7 @@ function doNewBoxes(n, rest, forcedPid, confirmed){
   if (!pid) return askPlace(id => doNewBoxes(n, name, id, true));
   const made = [];
   for (let i = 0; i < n; i++){
-    const b = {id: newId(), code: nextCode(pid), autoName: !name, name: cap(name) || (L() === 'sv' ? 'Ny låda' : 'New box'), location: '', notes: '', items: [], createdAt: new Date().toISOString(), placeId: pid};
+    const b = {id: newId(), code: nextCode(pid), autoName: !name, name: cap(name) || (L() === 'sv' ? 'Ny låda' : 'New box'), location: '', notes: '', items: [], createdAt: new Date().toISOString(), addedBy: me || '', placeId: pid};
     putBox(b); made.push(b);
   }
   snapshot([], made.map(b => b.id));
@@ -4807,7 +4891,7 @@ function doNewBox(rest, forcedPid){
   name = name.replace(/^(?:called|named|som heter|med namnet|för|for|till|med|with|:)\s*/i, '').trim();
   const pid = forcedPid || (pm && pm.place.id) || curPlaceId();
   if (!pid) return askPlace(id => doNewBox(name, id));
-  const b = {id: newId(), code: nextCode(pid), autoName: !name, name: cap(name) || (L() === 'sv' ? 'Ny låda' : 'New box'), location: '', notes: '', items: [], createdAt: new Date().toISOString(), placeId: pid};
+  const b = {id: newId(), code: nextCode(pid), autoName: !name, name: cap(name) || (L() === 'sv' ? 'Ny låda' : 'New box'), location: '', notes: '', items: [], createdAt: new Date().toISOString(), addedBy: me || '', placeId: pid};
   snapshot([], [b.id]); putBox(b); recentBoxes = [b.id]; openBox(b.id); updateCtx();
   say(t('boxCreated', {box: boxSpoken(b), name: b.name, place: placeName(pid), code: b.code}));
 }
@@ -5192,7 +5276,7 @@ function aiSystemPrompt(){
   const lang = L() === 'sv' ? 'Swedish' : 'English';
   return `You are the voice assistant inside Storrrage, a home storage inventory app shared by a household. The user talks to you while packing, unpacking or searching in a storage place (basement, attic, garage and so on). Their speech is transcribed by the phone and can contain mishearings, for example "books" for "box" or "låta" for "låda". Interpret generously and sensibly.
 
-Data model: storage places contain boxes (codes like B-007) and items that are "not in a box" (loose in the place). Items can have: name, owner, size, color, season, brand, model, serial, tags, spot (only for loose items: where exactly), category, notes, value (in SEK).
+Data model: storage places contain boxes (codes like B-007) and items that are "not in a box" (loose in the place). Items can have: name, owner, size, color, season, brand, model, serial, tags, spot (exact location in a box or loose), zone (map zone for loose items), category, notes, value (in SEK).
 
 Each turn, work out what the user wants using the conversation so far and the current state, then return what to say and the actions to perform.
 - Keep track of context. "It", "they", "those boxes", "the second one", "back to the watermelons" refer to things mentioned earlier in the conversation. If the user keeps talking about the same box or item, continue with it.
@@ -5327,7 +5411,7 @@ function applyPlan(actions){
           const p = resolvePlace(a.place) || findPlace(hereId());
           const want = String(a.code || '').toUpperCase();
           const code = /^B-\d+$/.test(want) && !realBoxes().some(x => x.code === want && (numbering === 'account' || x.placeId === p.id)) ? want : nextCode(p.id);
-          const b = {id: newId(), code, name: cap(String(a.name || '').trim()) || (L() === 'sv' ? 'Ny låda' : 'New box'), location: String(a.location || '').trim(), notes: '', items: [], createdAt: new Date().toISOString(), placeId: p.id};
+          const b = {id: newId(), code, name: cap(String(a.name || '').trim()) || (L() === 'sv' ? 'Ny låda' : 'New box'), location: String(a.location || '').trim(), notes: '', items: [], createdAt: new Date().toISOString(), addedBy: me || '', placeId: p.id};
           putBox(b); created.push(b.id); if (want) codeMap[want.toLowerCase()] = b.id;
           recentBoxes = (created.length === 1 ? [] : recentBoxes).concat(b.id).filter(id => created.includes(id));
           break;
@@ -6569,7 +6653,7 @@ function newLabelSheet(lid){
     closeSheet();
     const n = await askText(tr('boxNameQ'), {placeholder: tr('boxNamePh'), ok: tr('saveBox')}); if (n === null || n === undefined) return;
     const pid = scopePlace() || places.find(p => !p.inbox)?.id || ensureInbox().id, now = new Date().toISOString();
-    const b = {id: newId(), code: nextCode(pid), name: (n || '').trim() || tr('unnamed'), placeId: pid, items: [], label: lid, createdAt: now, updatedAt: now, checkedAt: now};
+    const b = {id: newId(), code: nextCode(pid), name: (n || '').trim() || tr('unnamed'), placeId: pid, items: [], label: lid, createdAt: now, addedBy: me || '', updatedAt: now, checkedAt: now};
     if (move.active){ b.moveState = 'created'; }
     putBox(b, true); track('label_newbox'); openBox(b.id);
   };
@@ -6856,7 +6940,7 @@ function moveAction(a){
     $('#mnCancel').onclick = closeSheet;
     $('#mnCreate').onclick = () => {
       const choice = $('#mnPlace').value, pid = choice === 'inbox' ? ensureInbox().id : choice, now = new Date().toISOString();
-      const b = {id: newId(), code: nextCode(pid), name: $('#mnName').value.trim() || tr('unnamed'), placeId: pid, items: [], moveState: 'created', createdAt: now, updatedAt: now, checkedAt: now};
+      const b = {id: newId(), code: nextCode(pid), name: $('#mnName').value.trim() || tr('unnamed'), placeId: pid, items: [], moveState: 'created', createdAt: now, addedBy: me || '', updatedAt: now, checkedAt: now};
       putBox(b, true); closeSheet(); render(); roomPick('box', b.id);
     };
     return;
@@ -7076,7 +7160,7 @@ STR.da = {
   f_serial: 'Serienummer', f_category: 'Kategori', f_spot: 'Præcis hvor', f_notes: 'Noter', whose: 'Hvis er den', belongsTo: 'Tilhører', status: 'Status', loanTo: 'Lånt ud til', givenAwayTo: 'Givet væk til', shared: 'Fælles',
   st_store: 'Opbevares', st_loan: 'Lånt', st_loan_out: 'Lånt ud', st_sale: 'Til salg', st_sold: 'Solgt', st_given: 'Giv væk', borrowedFrom: 'Lånt fra / ejer',
   addTo: p => `Tilføj til ${p}`, boxStorage: 'Kasse / opbevaring', itemNoBox: 'Ting uden kasse', severalPhotos: 'Flere ting fra fotos',
-  cancel: 'Annuller', close: 'Luk', ok: 'OK', moveX: n => `Flyt ${n}`, to: 'Til', move: 'Flyt', movedTo: w => `Flyttet til ${w}.`, rename: 'Omdøb', del: 'Slet', edit: 'Rediger',
+  cancel: 'Annuller', close: 'Luk', ok: 'OK', moveX: n => `Flyt ${n}`, itemMoveFailed: 'Kunne ikke ændre tingens placering. Prøv igen.', to: 'Til', move: 'Flyt', movedTo: w => `Flyttet til ${w}.`, rename: 'Omdøb', del: 'Slet', edit: 'Rediger',
   moveToPlace: 'Flyt til sted', emptyFirst: 'Tøm stedet for at slette det.', delQ: n => `Slet “${n}”? Det kan ikke fortrydes.`, delNoteQ: 'Slet denne stemmenote?',
   rmPhotoQ: 'Fjern dette foto?', rmQ: n => `Fjern “${n}”?`, rmTagQ: n => `Fjern tagget “${n}”?`, newPlace: 'Nyt opbevaringssted', newPlaceHint: 'Fx Kælderen, Loftet eller Garagen',
   renameX: n => `Omdøb ${n}`, newTag: 'Ny', tagHint: 'Fx vandring eller vinter', voiceNotes: 'Stemmenoter', voiceNotesBox: 'Stemmenoter til denne kasse',
@@ -7219,7 +7303,7 @@ STR.fi = {
   f_serial: 'Sarjanumero', f_category: 'Luokka', f_spot: 'Tarkka paikka', f_notes: 'Muistiinpanot', whose: 'Kenen se on', belongsTo: 'Kuuluu henkilölle', status: 'Tila', loanTo: 'Lainattu eteenpäin henkilölle', givenAwayTo: 'Annettu henkilölle', shared: 'Yhteinen',
   st_store: 'Säilössä', st_loan: 'Lainattu', st_loan_out: 'Lainattu eteenpäin', st_sale: 'Myynnissä', st_sold: 'Myyty', st_given: 'Anna pois', borrowedFrom: 'Lainattu henkilöltä / omistaja',
   addTo: p => `Lisää kohteeseen ${p}`, boxStorage: 'Laatikko / säilytys', itemNoBox: 'Tavara ilman laatikkoa', severalPhotos: 'Useita tavaroita kuvista',
-  cancel: 'Peruuta', close: 'Sulje', ok: 'OK', moveX: n => `Siirrä ${n}`, to: 'Kohde', move: 'Siirrä', movedTo: w => `Siirretty: ${w}.`, rename: 'Nimeä uudelleen', del: 'Poista', edit: 'Muokkaa',
+  cancel: 'Peruuta', close: 'Sulje', ok: 'OK', moveX: n => `Siirrä ${n}`, itemMoveFailed: 'Esineen sijaintia ei voitu muuttaa. Yritä uudelleen.', to: 'Kohde', move: 'Siirrä', movedTo: w => `Siirretty: ${w}.`, rename: 'Nimeä uudelleen', del: 'Poista', edit: 'Muokkaa',
   moveToPlace: 'Siirrä paikkaan', emptyFirst: 'Tyhjennä paikka ennen poistamista.', delQ: n => `Poistetaanko ”${n}”? Tätä ei voi perua.`, delNoteQ: 'Poistetaanko tämä äänimuistio?',
   rmPhotoQ: 'Poistetaanko kuva?', rmQ: n => `Poistetaanko ”${n}”?`, rmTagQ: n => `Poistetaanko tunniste ”${n}”?`, newPlace: 'Uusi säilytyspaikka', newPlaceHint: 'Esimerkiksi Kellari, Ullakko tai Autotalli',
   renameX: n => `Nimeä ${n} uudelleen`, newTag: 'Uusi', tagHint: 'Esimerkiksi retkeily tai talvi', voiceNotes: 'Äänimuistiot', voiceNotesBox: 'Tämän laatikon äänimuistiot',
@@ -7362,7 +7446,7 @@ STR.nb = {
   f_serial: 'Serienummer', f_category: 'Kategori', f_spot: 'Nøyaktig hvor', f_notes: 'Notater', whose: 'Hvem eier den', belongsTo: 'Tilhører', status: 'Status', loanTo: 'Lånt ut til', givenAwayTo: 'Gitt bort til', shared: 'Felles',
   st_store: 'Lagret', st_loan: 'Lånt', st_loan_out: 'Lånt ut', st_sale: 'Til salgs', st_sold: 'Solgt', st_given: 'Gi bort', borrowedFrom: 'Lånt fra / eier',
   addTo: p => `Legg til i ${p}`, boxStorage: 'Eske / oppbevaring', itemNoBox: 'Ting uten eske', severalPhotos: 'Flere ting fra bilder',
-  cancel: 'Avbryt', close: 'Lukk', ok: 'OK', moveX: n => `Flytt ${n}`, to: 'Til', move: 'Flytt', movedTo: w => `Flyttet til ${w}.`, rename: 'Gi nytt navn', del: 'Slett', edit: 'Rediger',
+  cancel: 'Avbryt', close: 'Lukk', ok: 'OK', moveX: n => `Flytt ${n}`, itemMoveFailed: 'Kunne ikke endre tingens plassering. Prøv igjen.', to: 'Til', move: 'Flytt', movedTo: w => `Flyttet til ${w}.`, rename: 'Gi nytt navn', del: 'Slett', edit: 'Rediger',
   moveToPlace: 'Flytt til sted', emptyFirst: 'Tøm stedet for å slette det.', delQ: n => `Slette «${n}»? Det kan ikke angres.`, delNoteQ: 'Slette dette talenotatet?',
   rmPhotoQ: 'Fjerne dette bildet?', rmQ: n => `Fjerne «${n}»?`, rmTagQ: n => `Fjerne stikkordet «${n}»?`, newPlace: 'Nytt lagringssted', newPlaceHint: 'For eksempel Kjelleren, Loftet eller Garasjen',
   renameX: n => `Gi nytt navn til ${n}`, newTag: 'Ny', tagHint: 'For eksempel tur eller vinter', voiceNotes: 'Talenotater', voiceNotesBox: 'Talenotater for denne esken',
@@ -8858,4 +8942,10 @@ init();
     log('--- panel opened ---'); panel.textContent = lines.join('\n');
   }, true);
 })();
+/* a box shows its chosen icon when it has one, otherwise the drawn box */
+function boxGlyph(b){ return b.icon ? `<span class="boxicon">${esc(b.icon)}</span>` : boxArt(boxNum(b)); }
+
+/* new labels (en and sv) */
+Object.assign(STR.en, {whoseLbl: 'Whose', chooseIcon: 'Choose icon'});
+Object.assign(STR.sv, {whoseLbl: 'Vems', chooseIcon: 'Välj ikon'});
 })();

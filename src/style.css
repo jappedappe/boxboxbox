@@ -1552,9 +1552,9 @@ dialog.ad-editor-open .sheet{height:100%;max-height:100%;padding:0;overflow:hidd
 .ad-tag-entry input{min-width:0;flex:1;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:var(--r-2);background:var(--field);color:var(--text)}
 .ad-foot-row.editing{grid-template-columns:1fr}
 .ad-cancel{align-self:center;min-height:44px;padding:4px 12px;border:0;background:transparent;color:var(--muted);font-size:var(--fs-2);font-weight:500}
-.ad-choose{position:absolute;inset:0;z-index:10;display:flex;align-items:flex-end;background:rgba(20,8,40,.45)}
+.ad-choose{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,8,40,.55)}
 .ad-choose[hidden]{display:none}
-.ad-choose-sheet{width:100%;max-height:85dvh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:var(--r-4) var(--r-4) 0 0;background:var(--surface)}
+.ad-choose-sheet{width:min(520px,100%);max-height:85dvh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));border-radius:var(--r-4) var(--r-4) 0 0;background:var(--surface)}
 .ad-choose-sheet h3{margin:0;color:var(--ink);font-size:var(--fs-4)}
 .ad-choose-sheet .choice{margin:0}
 .ad-choose-sheet .ad-row{border:1px solid var(--line);border-radius:var(--r-3)}
@@ -1653,6 +1653,7 @@ body.itemview .wrap{padding-bottom:16px}
 .ad-photo-take{border:0;padding:0;background:none;width:100%;height:100%;font:500 var(--fs-1) var(--ui);color:var(--primary);cursor:pointer}
 .ad-photo-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%}
 .ad-photo-art svg{width:24px;height:24px}
+.ad-photo-art .boxicon svg{width:34px;height:34px}
 .ad-photo-wrap .ad-cam{position:absolute;right:4px;bottom:4px;width:24px;height:24px;border-radius:50%;border:0;background:var(--primary);color:#fff;display:grid;place-items:center;padding:0}
 .ad-photo-wrap .ad-cam svg{width:13px;height:13px}
 .ad-hero-top .ad-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
@@ -1704,4 +1705,67 @@ body.itemview .wrap{padding-bottom:16px}
 .ad-detrow{display:flex !important;align-items:center;gap:10px;width:100%;justify-content:flex-start}
 .ad-detrow .ad-lbl{flex:1}
 .ad-detrow .ad-detval{margin-left:auto;flex:none;min-width:48px;text-align:right;color:var(--primary)}
+/* 2026-11-30.1: compact hero, qty and notes rows aligned, main-flow details toggle */
+.ad-hero-top .ad-photo-wrap{width:64px;height:64px}
+.ad-hero-bot{justify-content:flex-start;margin-top:8px}
+.ad-hero-bot .ad-pickicon{height:auto;min-height:36px;padding:0 10px;border:1.5px solid var(--line);background:var(--surface)}
+.ad-hero-bot .ad-seg{flex:none;width:180px;height:36px;padding:3px}
+.ad-hero-bot .ad-seg button{height:28px}
+.ad-field-qty .ad-lbl,.ad-field-area .ad-lbl{flex:0 0 40%}
+.ad-field-qty .ad-val-in{flex:1 1 auto;width:auto}
+.ad-field-area .ad-val-in{flex:1 1 auto;width:auto;text-align:right}
+.ad-dethead .lgh-fold{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:var(--r-2);background:var(--primary);color:#fff;flex:none}
+.ad-dethead .lgh-fold svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ad-dethead .lgh-fold.shut svg{transform:rotate(-90deg)}
+/* 2026-11-30.2: alignment and spacing pass */
+.ad-hero-bot{align-items:center;margin-top:10px}
+.ad-hero-bot .ad-pickicon{box-sizing:border-box;height:36px;min-height:36px;padding:0 12px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);border-radius:var(--r-round);font-weight:500}
+.ad-hero-bot .ad-seg{box-sizing:border-box;width:180px;height:36px;padding:3px;overflow:hidden}
+.ad-hero-bot .ad-seg button{height:100%;min-height:0;padding:0 12px}
+.ad-locrow .ad-chg{min-height:32px;padding:0 12px;background:var(--surface);color:var(--text);border:1.5px solid var(--line);font-weight:500}
+.ad-field>.ad-lbl{flex:0 0 40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-field>.ad-val-in{flex:1 1 auto;width:auto;min-width:0}
+.ad-field .ad-today{flex:none;min-height:36px;padding:0 12px;margin-left:12px}
+.ad-dethead{min-height:0;padding:4px 4px 0;margin-bottom:6px}
+.ad-dethead .lgh-fold{width:26px;height:26px;min-width:0}
+.ad-dethead .lgh-fold svg{width:14px;height:14px}
+/* 2026-11-30.3: box add mirrors item add; notes and quantity rows; remind chips */
+.ad-acts[hidden]{display:none}
+.ad-field-qty .ad-val-in{text-align:right}
+.ad-field-area textarea.ad-val-in{min-height:36px;height:36px;padding:6px 0;resize:none;text-align:right}
+.ad-remindchips{padding:8px 14px 12px;gap:6px}
+.ad-remindchips .ad-chip{min-height:36px;padding:0 12px;font-size:var(--fs-1)}
+.ad-hero-bot{justify-content:flex-start;margin-top:10px}
+/* 2026-11-30.4: box and item share hero, details, notes and location markup */
+.ad-dethead-static{cursor:default}
+.ad-field-area .ad-lbl{align-self:flex-start;padding-top:8px}
+.ad-field-area textarea.ad-val-in{padding-top:8px}
+
 body.itemview .wrap{padding-top:0}
+
+/* 2026-12-09.1: item Details = open Quantity/Notes/set fields, closed More details list */
+.ad-more{justify-content:space-between;cursor:pointer;color:var(--muted)}
+.ad-more .ad-lbl{color:var(--text)}
+.ad-more .ad-chev{width:14px;height:14px;flex:none;transition:transform .25s ease}
+.ad-more[aria-expanded="true"] .ad-chev{transform:rotate(90deg);color:var(--primary)}
+
+/* One bottom sheet everywhere: modal sheets (dialog#sheet, used by item pickers, attachments, location, tags)
+   and in-form choosers (.ad-choose, used by box photo, location, size, status). Same width, radius, grab bar, padding and scrim. */
+dialog#sheet:not(.ad-editor-open){position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(520px,100%);max-width:100%;max-height:85dvh;border-radius:var(--r-4) var(--r-4) 0 0}
+dialog#sheet:not(.ad-editor-open)::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:10px auto 0}
+dialog#sheet:not(.ad-editor-open) .sheet{max-height:calc(85dvh - 14px);padding:8px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+dialog#sheet:not(.ad-editor-open) .sheet h3{margin:0 0 8px}
+dialog#sheet:not(.ad-editor-open) .sheet .sheet-foot{margin-top:14px}
+dialog#sheet:not(.ad-editor-open)::backdrop{background:rgba(20,8,40,.55)}
+
+/* a box's chosen icon, in the form hero and in lists */
+.boxicon{display:grid;place-items:center;width:100%;height:100%;font-size:34px;line-height:1}
+.timg .boxicon,.lgh-ico .boxicon{font-size:inherit}
+.ad-optional>.ad-row{padding-right:52px}
+
+body.formpage{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.formpage .topbar{width:100%;flex:none}
+body.formpage .wrap{width:100%;min-width:0;flex:1;min-height:0;overflow:hidden;padding-top:0;padding-bottom:0}
+body.formpage .ad-page-add{width:100%;min-width:0;height:100%;min-height:0;overflow:hidden}
+body.formpage .ad-page-add .ad-main{flex:1;min-height:0;overflow-y:auto}
+body.formpage .ad-page-add .ad-main>*{flex-shrink:0}
